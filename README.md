@@ -1,22 +1,61 @@
 # ChatUiT
 
-ChatUiT is UiT's AI chat service. Users sign in with their UiT account and chat with the models and assistants the service offers, in the browser and in Microsoft Office.
+ChatUiT is UiT's AI chat service. Users sign in with their UiT account and chat with the language models and assistants the service offers. It runs in the browser and as an add-in in Word, Excel, PowerPoint and Outlook.
 
-## Parts
+## Features
 
-| Folder | What it is |
+- Chat with models from Azure OpenAI, Microsoft Foundry, Anthropic and other OpenAI-compatible hosts. Admins add endpoints and models in the app.
+- Assistants with their own instructions, files and tools. Users make private assistants and share them. Admins make system assistants for roles and Entra groups.
+- File upload. PDF, Word, PowerPoint, Excel, images and text files are converted for the model. The original files are kept in Azure Blob Storage.
+- Image generation.
+- Tools and agents, including a Microsoft 365 agent that works with mail, calendar, Teams, OneDrive, OneNote, Planner and To Do on the user's behalf. Tools that write or send ask the user for approval first.
+- A training course users complete before they start chatting, with a certificate.
+- Admin pages for models, endpoints, assistants, groups, tools, agents and settings, and usage insights from Application Insights.
+- An OpenAI Responses-compatible API at `/api/v1`, used by the Office add-in.
+- Chat content encrypted with a per-user key from Azure Key Vault.
+- Help pages and UI in English and Norwegian.
+
+## Repository layout
+
+| Folder | Contents |
 | --- | --- |
-| `ChatUiT.Server/` | ASP.NET Core server: the API, the Responses API, SignalR and the static files of both front ends. |
-| `ChatUiT.Client/` | The web app (React and Vite). |
-| `ChatUiT.Office/` | The Office add-in for Word, Excel, PowerPoint and Outlook (React and webpack). See its [README](ChatUiT.Office/README.md). |
-| `docs/` | Design notes. [tools.md](docs/tools.md) covers tools, agents and the Entra ID setup. |
+| `ChatUiT.Server/` | ASP.NET Core server: REST API, Responses API, SignalR hub (`/apphub`), and the static files of both front ends. |
+| `ChatUiT.Server.Tests/` | xUnit tests for the server. |
+| `ChatUiT.Client/` | The web app (React, TypeScript, Vite, ui-sdk). |
+| `ChatUiT.Office/` | The Office add-in (React, TypeScript, webpack, Fluent UI). See its [README](ChatUiT.Office/README.md). |
+| `scripts/dev.mjs` | Starts the server and the web app for local development. |
+| `docs/` | Developer documentation. |
+
+## Tech stack
+
+- .NET 10, ASP.NET Core, SignalR
+- Azure Cosmos DB (data), Azure Blob Storage (files), Azure Key Vault (encryption keys), Application Insights (telemetry)
+- Microsoft Entra ID for sign-in (Microsoft.Identity.Web on the server, MSAL in the front ends)
+- React 19 and TypeScript in both front ends
 
 ## Prerequisites
 
 - .NET 10 SDK
-- Node 22
-- A trusted ASP.NET dev certificate: `dotnet dev-certs https --trust`
-- Server configuration in `appsettings.json` and .NET user secrets
+- Node 22.15 or later
+- A trusted ASP.NET Core dev certificate: `dotnet dev-certs https --trust`
+- An Azure sign-in (for example `az login`) with access to the Cosmos DB account, the storage account and the Key Vault in `ChatUiT.Server/appsettings.json`. The server reaches them with `DefaultAzureCredential`.
+- The server's .NET user secrets
+
+## Configuration
+
+`ChatUiT.Server/appsettings.json` holds the non-secret settings:
+
+| Section | Purpose |
+| --- | --- |
+| `EntraId` | App registration used to sign users in. |
+| `CosmosNoSql` | Cosmos DB account. |
+| `BlobStorage` | Storage account for chat and assistant files. |
+| `KeyVault` | Key Vault with the per-user chat keys. |
+| `Insights` | Application Insights resource for the insights page. |
+| `Tools` | Limits for tool calls. |
+| `AllowedOrigins` | Origins allowed by CORS in development. |
+
+Secrets are kept in .NET user secrets locally. Models and endpoints are stored in the database and managed on the admin pages.
 
 ## Run locally
 
@@ -26,9 +65,15 @@ Server and web app:
 node scripts/dev.mjs
 ```
 
-This starts the server and the Vite dev server for the web app on the first free ports, from https://localhost:54979 and https://localhost:7254 upwards, and prints the web app's address. Each worktree can run its own copy at the same time. `--port <port>` sets the web app port. Entra accepts any localhost port, so sign-in works on all of them.
+This starts the server and the Vite dev server on the first free ports from 7254 (server) and 54979 (web app), and prints the web app's address. Each worktree can run its own copy at the same time. `--port <port>` sets the web app port.
 
-`dotnet run --project ChatUiT.Server --launch-profile https` still starts the app on the fixed ports 54979 and 7254.
+To start on the fixed ports instead:
+
+```bash
+dotnet run --project ChatUiT.Server --launch-profile https
+```
+
+In development the server also serves Swagger UI at `/swagger`.
 
 Office add-in, with the server running:
 
@@ -36,10 +81,37 @@ Office add-in, with the server running:
 cd ChatUiT.Office && npm install && npm run start:word
 ```
 
-`start:excel`, `start:powerpoint` and `start:outlook` open the other apps. The add-in's [README](ChatUiT.Office/README.md) has the details.
+`start:excel`, `start:powerpoint` and `start:outlook` open the other apps. See the add-in's [README](ChatUiT.Office/README.md) for details.
+
+## Tests and checks
+
+Server tests:
+
+```bash
+dotnet test ChatUiT.Server.Tests
+```
+
+Web app, in `ChatUiT.Client/`:
+
+```bash
+npm run lint
+```
+
+```bash
+npm run build
+```
+
+Office add-in, in `ChatUiT.Office/`: `npm run typecheck`, `npm run lint`, `npm run test:fixtures` and `npm run validate`.
 
 ## Deploy
 
-A push to `master` runs `.github/workflows/master_chatuit-v3.yml`. It publishes the server with the web app and the add-in in one package and deploys it to the `ChatUiT-V3` Azure Web App.
+A push to `master` runs [.github/workflows/master_chatuit-v3.yml](.github/workflows/master_chatuit-v3.yml). It builds the solution, publishes the server with the web app and the add-in in one package, and deploys it to the `ChatUiT-V3` Azure Web App. The service is reached at https://ki-beta.uit.no.
 
 The Office add-in manifests are uploaded once in the Microsoft 365 admin center, and again only when a manifest changes. See the add-in's [README](ChatUiT.Office/README.md#distribution).
+
+## Documentation
+
+- [docs/tools.md](docs/tools.md): tools, agents, access control and the Entra ID setup.
+- [docs/error-codes.md](docs/error-codes.md): error codes and how to find a request in Application Insights.
+- [docs/design-system.md](docs/design-system.md): design rules for the web app.
+- `ChatUiT.Client/public/docs/`: the user help pages shown in the app.
