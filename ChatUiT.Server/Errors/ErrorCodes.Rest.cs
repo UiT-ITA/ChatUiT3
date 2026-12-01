@@ -42,6 +42,7 @@ public static partial class ErrorCodes
     public static readonly ErrorCode ToolNotFound = new("E4109", "Tool not found.");
     public static readonly ErrorCode SettingsModelUnknown = new("E4110", "Unknown model id.");
     public static readonly ErrorCode SettingsAssistantUnknown = new("E4111", "Unknown system assistant id.");
+    public static readonly ErrorCode SettingsCanvasUrlInvalid = new("E4132", "The Canvas address must be an https address without a path, such as https://uit.instructure.com.");
 
     // Admin: endpoints
     public static readonly ErrorCode EndpointNotFound = new("E4112", "Endpoint not found.");
@@ -83,4 +84,10 @@ public static partial class ErrorCodes
     public static readonly ErrorCode InsightsNoAccess = new("E4212", "The server has no access to the Insights data.");
     public static readonly ErrorCode InsightsQueryFailed = new("E4213", "The Insights query failed.");
     public static readonly ErrorCode TelemetryBatchTooLarge = new("E4220", "Too many records in the batch.");
+
+    // Canvas
+    public static readonly ErrorCode CanvasNotConfigured = new("E4230", "Canvas is not set up in ChatUiT.");
+    public static readonly ErrorCode CanvasOriginInvalid = new("E4231", "The address of the app is not valid.");
+    public static readonly ErrorCode CanvasStateInvalid = new("E4232", "The Canvas sign-in has expired or does not belong to you. Try again.");
+    public static readonly ErrorCode CanvasSignInFailed = new("E4233", "Canvas did not accept the sign-in. Try again.");
 }

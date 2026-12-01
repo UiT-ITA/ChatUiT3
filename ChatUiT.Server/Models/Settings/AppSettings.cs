@@ -13,4 +13,13 @@ public class AppSettings
     // caller's assistant list, which lives in the client, so SettingsService does not depend on
     // IAssistantService just to validate one id.
     public string DefaultAssistantId { get; set; } = string.Empty;
+
+    // The Canvas instance the Canvas tools read from, e.g. https://uit.instructure.com
+    public string CanvasBaseUrl { get; set; } = string.Empty;
+
+    // Client id of the Canvas developer key
+    public string CanvasClientId { get; set; } = string.Empty;
+
+    // Client secret of the Canvas developer key. Never sent to the client.
+    public string CanvasClientSecret { get; set; } = string.Empty;
 }

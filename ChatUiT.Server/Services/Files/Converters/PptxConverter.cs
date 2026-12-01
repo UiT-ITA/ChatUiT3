@@ -8,7 +8,8 @@ namespace ChatUiT.Server.Services.Files.Converters;
 /// <summary>A presentation as markdown, slide by slide: the text of each shape, tables as markdown tables, and the pictures.</summary>
 internal static partial class PptxConverter
 {
-    public static List<ConvertedPart> Convert(Stream content)
+    /// <param name="slides">Only these slides. Null converts every slide.</param>
+    public static List<ConvertedPart> Convert(Stream content, PageRange? slides = null)
     {
         PresentationDocument document;
         try
@@ -22,12 +23,13 @@ internal static partial class PptxConverter
 
         using (document)
         {
-            var slides = (document.PresentationPart?.SlideParts ?? [])
+            var ordered = (document.PresentationPart?.SlideParts ?? [])
                 .Where(slide => SlideName().IsMatch(slide.Uri.OriginalString))
-                .OrderBy(slide => int.Parse(SlideName().Match(slide.Uri.OriginalString).Groups[1].Value));
+                .OrderBy(slide => int.Parse(SlideName().Match(slide.Uri.OriginalString).Groups[1].Value))
+                .Where((_, index) => slides == null || slides.Contains(index + 1));
 
             var parts = new List<ConvertedPart>();
-            foreach (var slide in slides)
+            foreach (var slide in ordered)
             {
                 XElement? shapeTree;
                 using (var stream = slide.GetStream())

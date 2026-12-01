@@ -239,12 +239,23 @@ public sealed class ToolExecutor : IToolExecutor
 
     private async Task RunConfirmableAsync(IConfirmableTool tool, ToolInvocation invocation, ChannelWriter<ToolExecutionEvent> writer, CallTrace trace, CancellationToken cancellationToken)
     {
-        var preview = await RunStepAsync(() => tool.PrepareAsync(invocation, cancellationToken), writer, trace);
-        if (preview != null)
+        var prepared = await RunStepAsync(async () => new PreparedCall(await tool.PrepareAsync(invocation, cancellationToken)), writer, trace);
+        if (prepared == null)
         {
-            Emit(writer, new ToolExecutionEvent.Deferred(new DeferredStep.Confirmation(preview)));
+            return;
         }
+
+        if (prepared.Preview != null)
+        {
+            Emit(writer, new ToolExecutionEvent.Deferred(new DeferredStep.Confirmation(prepared.Preview)));
+            return;
+        }
+
+        await CommitAsync(tool, invocation, invocation.Arguments, writer, trace, cancellationToken);
     }
+
+    /// <summary>The outcome of <see cref="IConfirmableTool.PrepareAsync"/>: a preview, or null when the call needs no approval.</summary>
+    private sealed record PreparedCall(ToolPreview? Preview);
 
     private async Task RunQuestionAsync(IQuestionTool tool, ToolInvocation invocation, ChannelWriter<ToolExecutionEvent> writer, CallTrace trace, CancellationToken cancellationToken)
     {

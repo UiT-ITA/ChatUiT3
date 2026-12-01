@@ -33,7 +33,10 @@ public partial class DatabaseService
         {
             DefaultModelId = document.DefaultModelId,
             ChatNamingModelId = document.ChatNamingModelId,
-            DefaultAssistantId = document.DefaultAssistantId
+            DefaultAssistantId = document.DefaultAssistantId,
+            CanvasBaseUrl = document.CanvasBaseUrl,
+            CanvasClientId = document.CanvasClientId,
+            CanvasClientSecret = document.CanvasClientSecret
         };
     }
 
@@ -45,7 +48,10 @@ public partial class DatabaseService
             PartitionKey = ConfigurationPartitionKeyValue,
             DefaultModelId = settings.DefaultModelId,
             ChatNamingModelId = settings.ChatNamingModelId,
-            DefaultAssistantId = settings.DefaultAssistantId
+            DefaultAssistantId = settings.DefaultAssistantId,
+            CanvasBaseUrl = settings.CanvasBaseUrl,
+            CanvasClientId = settings.CanvasClientId,
+            CanvasClientSecret = settings.CanvasClientSecret
         };
     }
 }

@@ -35,6 +35,7 @@ public partial class DatabaseService : IDatabaseService
     private readonly Container? _appSettingsContainer;
     private readonly Container? _toolPolicyContainer;
     private readonly Container? _internalAgentsContainer;
+    private readonly Container? _canvasConnectionsContainer;
     private readonly object _initializationLock = new();
     private Task _initializationTask;
     private readonly IChatKeyService _chatKeys;
@@ -78,6 +79,7 @@ public partial class DatabaseService : IDatabaseService
         _appSettingsContainer = _configurationDatabase.GetContainer(_options.AppSettings.Name);
         _toolPolicyContainer = _configurationDatabase.GetContainer(_options.ToolPolicies.Name);
         _internalAgentsContainer = _configurationDatabase.GetContainer(_options.InternalAgents.Name);
+        _canvasConnectionsContainer = _userDataDatabase.GetContainer(_options.CanvasConnections.Name);
         _initializationTask = InitializeAsync();
     }
 
@@ -86,7 +88,8 @@ public partial class DatabaseService : IDatabaseService
         if (_userDataDatabase == null || _configurationDatabase == null ||
             _userContainer == null || _chatContainer == null || _chatMessageContainer == null || _contentContainer == null ||
             _modelContainer == null || _modelEndpointContainer == null || _assistantContainer == null ||
-            _appSettingsContainer == null || _toolPolicyContainer == null || _internalAgentsContainer == null)
+            _appSettingsContainer == null || _toolPolicyContainer == null || _internalAgentsContainer == null ||
+            _canvasConnectionsContainer == null)
         {
             throw new InvalidOperationException("DatabaseService is not configured. Set CosmosNoSql:AccountEndpoint (managed identity), or a Cosmos NoSQL connection string under ConnectionStrings:CosmosDBConnection or CosmosNoSql:ConnectionString.");
         }
@@ -126,6 +129,7 @@ public partial class DatabaseService : IDatabaseService
             (_userDataDatabase, _options.Chats, false),
             (_userDataDatabase, _options.ChatMessages, false),
             (_userDataDatabase, _options.Content, true),
+            (_userDataDatabase, _options.CanvasConnections, false),
             (_configurationDatabase, _options.Models, false),
             (_configurationDatabase, _options.ModelEndpoints, false),
             (_configurationDatabase, _options.Assistants, false),

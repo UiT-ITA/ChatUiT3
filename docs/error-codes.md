@@ -63,6 +63,7 @@ Paths are relative to ChatUiT.Client/src. Server texts that already carry a code
 | E1053 | Could not load the data. | Insights page request failed | components/insights/InsightsCard.tsx |
 | E1060 | The test could not be run. | Model test request threw with no coded error | components/admin/ModelEditorParts.tsx |
 | E1061 | (raw error text) | Dev-only /status page load failed with no coded error | components/status/StatusPage.tsx |
+| E1070 | The sign-in failed. | Canvas sign-in request threw with no coded error | components/chat/CanvasSignInDialog.tsx |
 
 ## E2000–E2099 Chat generation and Responses API
 
@@ -264,6 +265,7 @@ Paths are relative to ChatUiT.Server. Error bodies are `{ "message": "<text> (E4
 | E4129 | The model id is an internal agent's id in the API. | Exposed model id clashes with an agent | Services/ApiCatalog/ApiCatalogService.cs |
 | E4130 | Another model is already exposed in the API with this model id. | Duplicate exposed id | Services/ApiCatalog/ApiCatalogService.cs |
 | E4131 | The model is of another type. | Update with the wrong model type | Controllers/AdminModelsController.cs |
+| E4132 | The Canvas address must be an https address without a path, such as https://uit.instructure.com. | Invalid Canvas address in settings | Controllers/AdminSettingsController.cs |
 | E4140 | The model's endpoint does not exist. | Model test: no endpoint | Controllers/AdminModelsController.cs |
 | E4141 | No AI provider is registered for the endpoint type. | Model test: unsupported provider | Controllers/AdminModelsController.cs |
 | E4142 | Models of this type cannot be tested yet. | Model test: unsupported type | Controllers/AdminModelsController.cs |
@@ -277,6 +279,10 @@ Paths are relative to ChatUiT.Server. Error bodies are `{ "message": "<text> (E4
 | E4212 | The server has no access to the Insights data. | 401/403 or no token | Models/Insights/InsightsDtos.cs, Services/Insights/LogsQueryRunner.cs |
 | E4213 | The Insights query failed. | Query failed or timed out | Models/Insights/InsightsDtos.cs, Services/Insights/LogsQueryRunner.cs |
 | E4220 | Too many records in the batch. | Client telemetry batch over 100 records | Controllers/TelemetryController.cs |
+| E4230 | Canvas is not set up in ChatUiT. | Canvas address, client id or secret missing | Controllers/CanvasController.cs |
+| E4231 | The address of the app is not valid. | Canvas sign-in asked for with an invalid origin | Controllers/CanvasController.cs |
+| E4232 | The Canvas sign-in has expired or does not belong to you. Try again. | Canvas state invalid, expired or for another user | Controllers/CanvasController.cs |
+| E4233 | Canvas did not accept the sign-in. Try again. | Canvas token exchange failed | Controllers/CanvasController.cs |
 
 ## E5000–E5499 Files and media generation
 

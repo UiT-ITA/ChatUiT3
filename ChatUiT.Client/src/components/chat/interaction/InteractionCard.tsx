@@ -13,6 +13,7 @@ import TextArea from '../../common/TextArea';
 import type { InteractionDock } from '../../../hooks/useInteractionDock';
 import type { ToolPreviewKind } from '../../../types/chatModels';
 import ToolPreview from './ToolPreview';
+import CanvasSignInDialog from '../CanvasSignInDialog';
 import { prettyMaybeJson } from '../../../utils/jsonUtils';
 
 const KIND_ICONS: Record<ToolPreviewKind, IconName> = {
@@ -21,6 +22,7 @@ const KIND_ICONS: Record<ToolPreviewKind, IconName> = {
   file: 'file',
   documentEdit: 'edit',
   event: 'calendar',
+  canvasSignIn: 'tools',
 };
 
 const prettyJson = (text: string | null) => prettyMaybeJson(text) ?? '{}';
@@ -38,6 +40,18 @@ function isJsonObject(text: string): boolean {
 export default function InteractionCard({ dock }: { dock: InteractionDock }) {
   const current = dock.current;
   if (!current) return null;
+
+  if (current.kind === 'approval' && current.preview.kind === 'canvasSignIn') {
+    return (
+      <CanvasSignInDialog
+        key={current.entry.toolCallId}
+        busy={dock.busy}
+        error={dock.error}
+        onSignedIn={() => dock.approve()}
+        onCancel={() => dock.reject()}
+      />
+    );
+  }
 
   return (
     <Stack

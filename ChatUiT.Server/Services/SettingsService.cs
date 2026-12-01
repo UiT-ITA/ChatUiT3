@@ -8,6 +8,8 @@ public class SettingsService : ISettingsService
     private readonly IDatabaseService _databaseService;
     private readonly IModelService _modelService;
     private readonly AppTelemetry _telemetry;
+    private static readonly IReadOnlySet<string> ValuelessPaths = new HashSet<string> { "canvasClientSecret" };
+
     private readonly SemaphoreSlim _initLock = new(1, 1);
     private AppSettings _settings = new();
     private bool _isInitialized = false;
@@ -56,7 +58,10 @@ public class SettingsService : ISettingsService
             ChatNamingModelId = chatNamingModelId,
             // Passed through as stored: an assistant id cannot be resolved against the model
             // registry, and the client's own resolution chain already falls back when it dangles.
-            DefaultAssistantId = stored.DefaultAssistantId
+            DefaultAssistantId = stored.DefaultAssistantId,
+            CanvasBaseUrl = stored.CanvasBaseUrl,
+            CanvasClientId = stored.CanvasClientId,
+            CanvasClientSecret = stored.CanvasClientSecret
         };
     }
 
@@ -67,7 +72,7 @@ public class SettingsService : ISettingsService
         await _databaseService.UpdateAppSettingsAsync(settings);
         _settings = settings;
 
-        var diff = TelemetryDiff.Compute(before, settings);
+        var diff = TelemetryDiff.Compute(before, settings, ValuelessPaths);
         _telemetry.AdminChanged("settings", "app", "updated", diff.Changed, diff.Changes);
     }
 

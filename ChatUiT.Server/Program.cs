@@ -10,6 +10,7 @@ using ChatUiT.Server.Services.AiProviders.Protocols;
 using ChatUiT.Server.Services.TokenCounting;
 using ChatUiT.Server.Services.Agents;
 using ChatUiT.Server.Services.ApiCatalog;
+using ChatUiT.Server.Services.Canvas;
 using ChatUiT.Server.Services.ResponsesApi;
 using ChatUiT.Server.Services.Directory;
 using ChatUiT.Server.Services.Encryption;
@@ -168,6 +169,7 @@ builder.Services.AddSingleton<AiConversationRunner>();
 builder.Services.AddTools(builder.Configuration);
 builder.Services.AddInternalAgents();
 builder.Services.AddKnowledgeSources();
+builder.Services.AddCanvasToolbox();
 // The Responses API (api/v1): the admin-managed catalog that exposes internal agents and raw
 // models, and the sealing of items clients hand back. Sealed items only open with the same key
 // ring, so the Data Protection keys must persist across restarts and be shared by instances.

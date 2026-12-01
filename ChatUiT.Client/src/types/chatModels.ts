@@ -61,7 +61,7 @@ export function isAwaitingStatus(status: ToolCallStatus): boolean {
 }
 
 /** What kind of action a preview shows; each kind has its own layout, general is a list of fields. */
-export type ToolPreviewKind = "general" | "message" | "file" | "documentEdit" | "event";
+export type ToolPreviewKind = "general" | "message" | "file" | "documentEdit" | "event" | "canvasSignIn";
 
 /** What a preview field holds, so the layout of a kind can place it. */
 export type ToolPreviewFieldRole =

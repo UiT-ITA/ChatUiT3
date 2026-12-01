@@ -49,12 +49,16 @@ public interface ITool
 /// <summary>
 /// A tool with side effects the user must approve first. The executor calls
 /// <see cref="PrepareAsync"/> and ends the call with the preview; once the user has approved,
-/// the call continues with <see cref="CommitAsync"/>. <see cref="ITool.ExecuteAsync"/> is never called.
+/// the call continues with <see cref="CommitAsync"/>. A null preview continues the call with
+/// <see cref="CommitAsync"/> at once, on the call's own arguments. <see cref="ITool.ExecuteAsync"/> is never called.
 /// </summary>
 public interface IConfirmableTool : ITool
 {
-    /// <summary>Validates the arguments and builds the preview. Must have no side effects.</summary>
-    Task<ToolPreview> PrepareAsync(ToolInvocation invocation, CancellationToken cancellationToken);
+    /// <summary>Validates the arguments and builds the preview, or returns null when the call needs no approval. Must have no side effects.</summary>
+    Task<ToolPreview?> PrepareAsync(ToolInvocation invocation, CancellationToken cancellationToken);
+
+    /// <summary>Whether every call asks for approval. False for a tool that asks only in some cases.</summary>
+    bool AlwaysAsks => true;
 
     /// <param name="approvedArguments">The arguments the user approved, edited when the preview allowed it.</param>
     Task<ToolResult> CommitAsync(ToolInvocation invocation, JsonElement approvedArguments, CancellationToken cancellationToken);

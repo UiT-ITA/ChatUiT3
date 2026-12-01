@@ -51,6 +51,9 @@ export const ErrorCode = {
   ModelTestFailed: 'E1060',
   DevStatusFailed: 'E1061',
 
+  // Canvas
+  CanvasSignInFailed: 'E1070',
+
   // Files
   FileTypeNotSupported: 'E5500',
   FileTooLarge: 'E5580',

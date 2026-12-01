@@ -284,12 +284,18 @@ export interface AppSettingsDto {
   defaultModelId: string;      // Model.id preselected when creating assistants
   chatNamingModelId: string;   // Model.id used to name new chats
   defaultAssistantId: string;  // Assistant.id a new chat starts on when the user has no pin
+  canvasBaseUrl: string;
+  canvasClientId: string;
+  canvasClientSecretSet: boolean; // whether a Canvas client secret is stored
 }
 
 export interface UpdateAppSettingsDto {
   defaultModelId: string;
   chatNamingModelId: string;
   defaultAssistantId: string;
+  canvasBaseUrl: string;
+  canvasClientId: string;
+  canvasClientSecret: string; // blank keeps the stored secret
 }
 
 export type AdminAssistantDto = FullAssistantDto;

@@ -12,7 +12,7 @@ public static class ToolMapping
         Id = toolbox.Id,
         Name = toolbox.DisplayName,
         Description = toolbox.Description,
-        RequiresConfirmation = toolbox.Tools.Any(t => t is IConfirmableTool),
+        RequiresConfirmation = toolbox.Tools.Any(t => t is IConfirmableTool { AlwaysAsks: true }),
         RequiredScopes = RequiredScopes(toolbox),
         Execution = ToolExecution.Server,
         Classification = toolbox.Classification,
@@ -40,7 +40,7 @@ public static class ToolMapping
         ParentId = parent?.Id,
         Name = toolbox.DisplayName,
         Description = toolbox.Description,
-        RequiresConfirmation = toolbox.Tools.Any(t => t is IConfirmableTool),
+        RequiresConfirmation = toolbox.Tools.Any(t => t is IConfirmableTool { AlwaysAsks: true }),
         RequiredScopes = RequiredScopes(toolbox),
         Execution = ToolExecution.Server,
         Classification = toolbox.Classification,
@@ -56,7 +56,7 @@ public static class ToolMapping
     {
         Id = f.Id,
         Description = f.Description,
-        RequiresConfirmation = f is IConfirmableTool,
+        RequiresConfirmation = f is IConfirmableTool { AlwaysAsks: true },
         RequiredScopes = f.RequiredScopes.ToList(),
         Classification = f.Classification
     }).ToList();

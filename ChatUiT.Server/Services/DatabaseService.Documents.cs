@@ -37,6 +37,29 @@ public partial class DatabaseService
         public CosmosContainerOptions AppSettings { get; set; } = new CosmosContainerOptions { Name = "AppSettings", PartitionKeyPath = "/partitionKey" };
         public CosmosContainerOptions ToolPolicies { get; set; } = new CosmosContainerOptions { Name = "ToolPolicies", PartitionKeyPath = "/partitionKey" };
         public CosmosContainerOptions InternalAgents { get; set; } = new CosmosContainerOptions { Name = "InternalAgents", PartitionKeyPath = "/partitionKey" };
+        public CosmosContainerOptions CanvasConnections { get; set; } = new CosmosContainerOptions { Name = "CanvasConnections", PartitionKeyPath = "/userId" };
+    }
+
+    /// <summary>A student's Canvas sign-in. Id and userId are the ChatUiT user id. The refresh token is encrypted with the user's key.</summary>
+    private sealed class CanvasConnectionDocument
+    {
+        [JsonProperty("id")]
+        public string Id { get; set; } = string.Empty;
+
+        [JsonProperty("userId")]
+        public string UserId { get; set; } = string.Empty;
+
+        [JsonProperty("canvasUserId")]
+        public string CanvasUserId { get; set; } = string.Empty;
+
+        [JsonProperty("canvasUserName")]
+        public string CanvasUserName { get; set; } = string.Empty;
+
+        [JsonProperty("refreshToken")]
+        public string RefreshToken { get; set; } = string.Empty;
+
+        [JsonProperty("connectedAt")]
+        public DateTime ConnectedAt { get; set; }
     }
 
     /// <summary>An admin override of a tool's access policy. Id is the tool id.</summary>
@@ -428,6 +451,15 @@ public partial class DatabaseService
 
         [JsonProperty("defaultAssistantId")]
         public string DefaultAssistantId { get; set; } = string.Empty;
+
+        [JsonProperty("canvasBaseUrl")]
+        public string CanvasBaseUrl { get; set; } = string.Empty;
+
+        [JsonProperty("canvasClientId")]
+        public string CanvasClientId { get; set; } = string.Empty;
+
+        [JsonProperty("canvasClientSecret")]
+        public string CanvasClientSecret { get; set; } = string.Empty;
     }
 
     private sealed class ModelEndpointDocument

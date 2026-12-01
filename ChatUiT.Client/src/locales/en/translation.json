@@ -722,6 +722,15 @@
       },
       "pages": {
         "general": "General"
+      },
+      "canvas": {
+        "title": "Canvas",
+        "hint": "The Canvas instance and developer key the Canvas tools use.",
+        "baseUrl": "Canvas address",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "clientSecretSet": "A secret is stored. Leave the field empty to keep it.",
+        "clientSecretNotSet": "No secret is stored."
       }
     },
     "tools": {
@@ -1250,5 +1259,16 @@
     "signInFailed": "Sign-in failed.",
     "trainingStatusFailed": "Your training status could not be loaded.",
     "network": "Network error. Check your connection and try again."
+  },
+  "canvas": {
+    "signIn": {
+      "title": "Sign in to Canvas",
+      "body": "To read your courses in Canvas, you need to sign in to Canvas.",
+      "button": "Sign in to Canvas",
+      "waiting": "Finish signing in in the window that opened.",
+      "failed": "The sign-in failed.",
+      "cancelled": "The sign-in was cancelled.",
+      "popupBlocked": "The browser blocked the sign-in window. Allow pop-ups for ChatUiT and try again."
+    }
   }
 }

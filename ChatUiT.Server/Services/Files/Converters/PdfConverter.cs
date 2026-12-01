@@ -27,16 +27,21 @@ internal static class PdfConverter
 
     private sealed record PageScan(List<string> Lines, List<(string Key, double AreaFraction)> Images, List<string> PathKeys, double Width, double Height);
 
-    public static List<ConvertedPart> Convert(Stream content, CancellationToken cancellationToken)
+    /// <param name="pages">Only these pages. Null converts every page.</param>
+    public static List<ConvertedPart> Convert(Stream content, CancellationToken cancellationToken, PageRange? pages = null)
     {
         var bytes = ReadAll(content);
         var scans = new List<PageScan>();
+        var pageIndexes = new List<int>();
         using (var document = Open(bytes))
         {
-            foreach (var page in document.GetPages())
+            var first = pages?.First ?? 1;
+            var last = Math.Min(pages?.Last ?? document.NumberOfPages, document.NumberOfPages);
+            for (var number = first; number <= last; number++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                scans.Add(Scan(page));
+                scans.Add(Scan(document.GetPage(number)));
+                pageIndexes.Add(number - 1);
             }
         }
 
@@ -52,7 +57,7 @@ internal static class PdfConverter
                 parts.Add(new ConvertedText($"{text}\n\n"));
             }
 
-            if (NeedsRender(scan, repeated) && Render(bytes, index, scan) is { } image)
+            if (NeedsRender(scan, repeated) && Render(bytes, pageIndexes[index], scan) is { } image)
             {
                 parts.Add(image);
             }

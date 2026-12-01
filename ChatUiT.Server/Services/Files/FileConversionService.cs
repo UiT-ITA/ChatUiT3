@@ -12,13 +12,14 @@ public sealed class FileConversionService
     private readonly SemaphoreSlim _slots = new(Environment.ProcessorCount, Environment.ProcessorCount);
 
     /// <param name="content">The whole file, seekable.</param>
+    /// <param name="pages">Only these pages of a PDF or slides of a presentation. Other kinds ignore it.</param>
     /// <exception cref="FileConversionException">The file cannot be converted.</exception>
-    public async Task<ConvertedFile> ConvertAsync(FileKind kind, Stream content, CancellationToken cancellationToken)
+    public async Task<ConvertedFile> ConvertAsync(FileKind kind, Stream content, CancellationToken cancellationToken, PageRange? pages = null)
     {
         await _slots.WaitAsync(cancellationToken);
         try
         {
-            return await Task.Run(() => Convert(kind, content, cancellationToken), cancellationToken);
+            return await Task.Run(() => Convert(kind, content, pages, cancellationToken), cancellationToken);
         }
         finally
         {
@@ -26,7 +27,7 @@ public sealed class FileConversionService
         }
     }
 
-    private static ConvertedFile Convert(FileKind kind, Stream content, CancellationToken cancellationToken)
+    private static ConvertedFile Convert(FileKind kind, Stream content, PageRange? pages, CancellationToken cancellationToken)
     {
         try
         {
@@ -34,9 +35,9 @@ public sealed class FileConversionService
             {
                 FileKind.Image => ImageConverter.Convert(content),
                 FileKind.Text or FileKind.Markdown => TextConverter.Convert(content),
-                FileKind.Pdf => PdfConverter.Convert(content, cancellationToken),
+                FileKind.Pdf => PdfConverter.Convert(content, cancellationToken, pages),
                 FileKind.Docx => DocxConverter.Convert(content),
-                FileKind.Pptx => PptxConverter.Convert(content),
+                FileKind.Pptx => PptxConverter.Convert(content, pages),
                 FileKind.Xlsx => XlsxConverter.Convert(content),
                 _ => throw new FileConversionException(ErrorCodes.FileTypeNotSupported)
             };

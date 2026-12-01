@@ -13,6 +13,15 @@ public class AppSettingsDto
 
     [Required(AllowEmptyStrings = true)]
     public string DefaultAssistantId { get; set; } = string.Empty;
+
+    [Required(AllowEmptyStrings = true)]
+    public string CanvasBaseUrl { get; set; } = string.Empty;
+
+    [Required(AllowEmptyStrings = true)]
+    public string CanvasClientId { get; set; } = string.Empty;
+
+    // Whether a client secret is stored; the secret itself is never returned
+    public bool CanvasClientSecretSet { get; set; }
 }
 
 public class UpdateAppSettingsDto
@@ -25,6 +34,13 @@ public class UpdateAppSettingsDto
 
     [Required(AllowEmptyStrings = true)]
     public string DefaultAssistantId { get; set; } = string.Empty;
+
+    public string CanvasBaseUrl { get; set; } = string.Empty;
+
+    public string CanvasClientId { get; set; } = string.Empty;
+
+    /// <summary>Blank keeps the stored secret.</summary>
+    public string CanvasClientSecret { get; set; } = string.Empty;
 }
 
 // Non-admin view: only the parts every signed-in user needs

@@ -722,6 +722,15 @@
       },
       "pages": {
         "general": "Generelt"
+      },
+      "canvas": {
+        "title": "Canvas",
+        "hint": "Canvas-instansen og utviklernøkkelen Canvas-verktøyene bruker.",
+        "baseUrl": "Canvas-adresse",
+        "clientId": "Klient-ID",
+        "clientSecret": "Klienthemmelighet",
+        "clientSecretSet": "En hemmelighet er lagret. La feltet stå tomt for å beholde den.",
+        "clientSecretNotSet": "Ingen hemmelighet er lagret."
       }
     },
     "tools": {
@@ -1250,5 +1259,16 @@
     "signInFailed": "Innloggingen mislyktes.",
     "trainingStatusFailed": "Opplæringsstatusen din kunne ikke lastes.",
     "network": "Nettverksfeil. Sjekk tilkoblingen og prøv igjen."
+  },
+  "canvas": {
+    "signIn": {
+      "title": "Logg inn i Canvas",
+      "body": "For å lese emnene dine i Canvas må du logge inn i Canvas.",
+      "button": "Logg inn i Canvas",
+      "waiting": "Fullfør innloggingen i vinduet som åpnet seg.",
+      "failed": "Innloggingen mislyktes.",
+      "cancelled": "Innloggingen ble avbrutt.",
+      "popupBlocked": "Nettleseren stoppet innloggingsvinduet. Tillat popup-vinduer for ChatUiT og prøv igjen."
+    }
   }
 }

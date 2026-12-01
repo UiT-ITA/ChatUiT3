@@ -8,6 +8,8 @@ import { refreshAppDefaults } from '../../services/appSettingsService';
 import type { LanguageModelDto } from '../../types/admin';
 import EditorHeader from '../layout/EditorHeader';
 import Select from '../common/Select';
+import TextInput from '../common/TextInput';
+import SectionLabel from '../common/SectionLabel';
 import Stack from '../common/Stack';
 import { hasChanges } from '../../utils/formChanges';
 import PageTitleBar from '../common/PageTitleBar';
@@ -27,6 +29,9 @@ const SettingsEditor: React.FC = () => {
   const [defaultModelId, setDefaultModelId] = useState(settings?.defaultModelId ?? '');
   const [chatNamingModelId, setChatNamingModelId] = useState(settings?.chatNamingModelId ?? '');
   const [defaultAssistantId, setDefaultAssistantId] = useState(settings?.defaultAssistantId ?? '');
+  const [canvasBaseUrl, setCanvasBaseUrl] = useState(settings?.canvasBaseUrl ?? '');
+  const [canvasClientId, setCanvasClientId] = useState(settings?.canvasClientId ?? '');
+  const [canvasClientSecret, setCanvasClientSecret] = useState('');
   const [saving, setSaving] = useState(false);
 
 
@@ -36,6 +41,9 @@ const SettingsEditor: React.FC = () => {
     setDefaultModelId(settings?.defaultModelId ?? '');
     setChatNamingModelId(settings?.chatNamingModelId ?? '');
     setDefaultAssistantId(settings?.defaultAssistantId ?? '');
+    setCanvasBaseUrl(settings?.canvasBaseUrl ?? '');
+    setCanvasClientId(settings?.canvasClientId ?? '');
+    setCanvasClientSecret('');
   }
 
   if (settings === undefined || models === undefined || assistants === undefined) {
@@ -46,7 +54,7 @@ const SettingsEditor: React.FC = () => {
     if (saving) return;
     setSaving(true);
     try {
-      await updateAppSettings({ defaultModelId, chatNamingModelId, defaultAssistantId });
+      await updateAppSettings({ defaultModelId, chatNamingModelId, defaultAssistantId, canvasBaseUrl, canvasClientId, canvasClientSecret });
       await loadAdminData(true);
       await refreshAppDefaults();
     } finally {
@@ -66,8 +74,15 @@ const SettingsEditor: React.FC = () => {
   );
 
   const dirty = hasChanges(
-    { defaultModelId, chatNamingModelId, defaultAssistantId },
-    { defaultModelId: settings.defaultModelId ?? '', chatNamingModelId: settings.chatNamingModelId ?? '', defaultAssistantId: settings.defaultAssistantId ?? '' },
+    { defaultModelId, chatNamingModelId, defaultAssistantId, canvasBaseUrl, canvasClientId, canvasClientSecret },
+    {
+      defaultModelId: settings.defaultModelId ?? '',
+      chatNamingModelId: settings.chatNamingModelId ?? '',
+      defaultAssistantId: settings.defaultAssistantId ?? '',
+      canvasBaseUrl: settings.canvasBaseUrl ?? '',
+      canvasClientId: settings.canvasClientId ?? '',
+      canvasClientSecret: '',
+    },
   );
 
   return (
@@ -107,6 +122,29 @@ const SettingsEditor: React.FC = () => {
             </option>
           ))}
         </Select>
+
+        <Stack gap="lg">
+          <SectionLabel hint={t('admin.settings.canvas.hint')}>{t('admin.settings.canvas.title')}</SectionLabel>
+          <TextInput
+            label={t('admin.settings.canvas.baseUrl')}
+            value={canvasBaseUrl}
+            onChange={setCanvasBaseUrl}
+            placeholder="https://uit.instructure.com"
+          />
+          <TextInput
+            label={t('admin.settings.canvas.clientId')}
+            value={canvasClientId}
+            onChange={setCanvasClientId}
+          />
+          <TextInput
+            label={t('admin.settings.canvas.clientSecret')}
+            description={settings.canvasClientSecretSet ? t('admin.settings.canvas.clientSecretSet') : t('admin.settings.canvas.clientSecretNotSet')}
+            type="password"
+            value={canvasClientSecret}
+            onChange={setCanvasClientSecret}
+            placeholder={settings.canvasClientSecretSet ? '••••••••••••••••••••' : undefined}
+          />
+        </Stack>
       </Stack>
     </Box>
   );

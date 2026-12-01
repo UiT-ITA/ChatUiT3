@@ -60,6 +60,11 @@ public interface IDatabaseService
     Task UpsertToolPolicyAsync(ToolPolicy policy);
     Task<bool> DeleteToolPolicyAsync(string toolId);
 
+    // Canvas sign-ins, one per user. The refresh token is stored encrypted with the user's key.
+    Task<CanvasConnection?> GetCanvasConnectionAsync(string userId);
+    Task SaveCanvasConnectionAsync(CanvasConnection connection);
+    Task<bool> DeleteCanvasConnectionAsync(string userId);
+
     // Internal agent settings (the model and reasoning level each agent runs on, and whether the Responses API serves it)
     Task<List<InternalAgentSetting>> GetInternalAgentSettingsAsync();
     Task UpsertInternalAgentSettingAsync(InternalAgentSetting setting);

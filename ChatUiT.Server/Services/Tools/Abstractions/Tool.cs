@@ -45,8 +45,8 @@ public abstract class Tool<TArgs> : ITool where TArgs : class
 /// <summary>Typed-argument base for confirmable tools.</summary>
 public abstract class ConfirmableTool<TArgs> : Tool<TArgs>, IConfirmableTool where TArgs : class
 {
-    public Task<ToolPreview> PrepareAsync(ToolInvocation invocation, CancellationToken cancellationToken)
-        => PrepareAsync(ToolSchema.Deserialize<TArgs>(invocation.Arguments), invocation, cancellationToken);
+    public async Task<ToolPreview?> PrepareAsync(ToolInvocation invocation, CancellationToken cancellationToken)
+        => await PrepareAsync(ToolSchema.Deserialize<TArgs>(invocation.Arguments), invocation, cancellationToken);
 
     public Task<ToolResult> CommitAsync(ToolInvocation invocation, JsonElement approvedArguments, CancellationToken cancellationToken)
         => CommitAsync(ToolSchema.Deserialize<TArgs>(approvedArguments), invocation, cancellationToken);

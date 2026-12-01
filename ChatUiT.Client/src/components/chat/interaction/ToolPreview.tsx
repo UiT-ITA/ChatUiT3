@@ -13,6 +13,7 @@ const LAYOUTS: Record<ToolPreviewKind, { rows: ToolPreviewFieldRole[]; blocks: T
   file: { rows: ['path'], blocks: ['content'] },
   documentEdit: { rows: ['document'], blocks: ['changes'] },
   event: { rows: ['subject', 'time', 'location', 'attendees'], blocks: ['body'] },
+  canvasSignIn: { rows: [], blocks: [] },
 };
 
 /**

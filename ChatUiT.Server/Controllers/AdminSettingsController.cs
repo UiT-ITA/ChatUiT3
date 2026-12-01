@@ -30,12 +30,7 @@ public class AdminSettingsController : ControllerBase
     {
         // Effective, so the page shows the model actually in use rather than a blank selection
         var settings = await _settingsService.GetEffectiveAppSettingsAsync();
-        return Ok(new AppSettingsDto
-        {
-            DefaultModelId = settings.DefaultModelId,
-            ChatNamingModelId = settings.ChatNamingModelId,
-            DefaultAssistantId = settings.DefaultAssistantId
-        });
+        return Ok(MapToDto(settings));
     }
 
     [HttpPut]
@@ -56,22 +51,46 @@ public class AdminSettingsController : ControllerBase
             return ApiErrors.BadRequest(ErrorCodes.SettingsAssistantUnknown, $"Unknown system assistant id {updateDto.DefaultAssistantId}.");
         }
 
+        var canvasBaseUrl = (updateDto.CanvasBaseUrl ?? string.Empty).Trim().TrimEnd('/');
+        if (canvasBaseUrl.Length > 0 && !IsCanvasBaseUrl(canvasBaseUrl))
+        {
+            return ApiErrors.BadRequest(ErrorCodes.SettingsCanvasUrlInvalid);
+        }
+
+        var stored = await _settingsService.GetAppSettingsAsync();
         var settings = new AppSettings
         {
             DefaultModelId = updateDto.DefaultModelId,
             ChatNamingModelId = updateDto.ChatNamingModelId,
-            DefaultAssistantId = updateDto.DefaultAssistantId
+            DefaultAssistantId = updateDto.DefaultAssistantId,
+            CanvasBaseUrl = canvasBaseUrl,
+            CanvasClientId = (updateDto.CanvasClientId ?? string.Empty).Trim(),
+            CanvasClientSecret = string.IsNullOrWhiteSpace(updateDto.CanvasClientSecret) ? stored.CanvasClientSecret : updateDto.CanvasClientSecret.Trim()
         };
 
         await _settingsService.UpdateAppSettingsAsync(settings);
 
-        return Ok(new AppSettingsDto
-        {
-            DefaultModelId = settings.DefaultModelId,
-            ChatNamingModelId = settings.ChatNamingModelId,
-            DefaultAssistantId = settings.DefaultAssistantId
-        });
+        return Ok(MapToDto(settings));
     }
+
+    private static AppSettingsDto MapToDto(AppSettings settings) => new()
+    {
+        DefaultModelId = settings.DefaultModelId,
+        ChatNamingModelId = settings.ChatNamingModelId,
+        DefaultAssistantId = settings.DefaultAssistantId,
+        CanvasBaseUrl = settings.CanvasBaseUrl,
+        CanvasClientId = settings.CanvasClientId,
+        CanvasClientSecretSet = !string.IsNullOrEmpty(settings.CanvasClientSecret)
+    };
+
+    // An absolute https address with no path, query or fragment
+    private static bool IsCanvasBaseUrl(string url)
+        => Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps
+            && uri.AbsolutePath == "/"
+            && uri.Query.Length == 0
+            && uri.Fragment.Length == 0
+            && string.IsNullOrEmpty(uri.UserInfo);
 
     // An empty id means "not selected" and is always valid
     private async Task<bool> IsKnownModelAsync(string modelId)

@@ -71,7 +71,8 @@ public enum ToolPreviewKind
     Message,
     File,
     DocumentEdit,
-    Event
+    Event,
+    CanvasSignIn
 }
 
 /// <summary>What a preview field holds, so the layout of a kind can place it. Fields without a role are listed by label.</summary>
