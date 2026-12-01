@@ -23,7 +23,6 @@ ChatUiT is UiT's AI chat service. Users sign in with their UiT account and chat 
 | `ChatUiT.Server.Tests/` | xUnit tests for the server. |
 | `ChatUiT.Client/` | The web app (React, TypeScript, Vite, ui-sdk). |
 | `ChatUiT.Office/` | The Office add-in (React, TypeScript, webpack, Fluent UI). See its [README](ChatUiT.Office/README.md). |
-| `scripts/dev.mjs` | Starts the server and the web app for local development. |
 | `docs/` | Developer documentation. |
 
 ## Tech stack
@@ -59,21 +58,21 @@ Secrets are kept in .NET user secrets locally. Models and endpoints are stored i
 
 ## Run locally
 
-Server and web app:
+Install the web app's npm packages once:
 
 ```bash
-node scripts/dev.mjs
+cd ChatUiT.Client && npm install
 ```
 
-This starts the server and the Vite dev server on the first free ports from 7254 (server) and 54979 (web app), and prints the web app's address. Each worktree can run its own copy at the same time. `--port <port>` sets the web app port.
-
-To start on the fixed ports instead:
+Start the server from the repository root:
 
 ```bash
 dotnet run --project ChatUiT.Server --launch-profile https
 ```
 
-In development the server also serves Swagger UI at `/swagger`.
+In Visual Studio, open `ChatUiT.sln`, set `ChatUiT.Server` as the startup project and start it with the `https` profile.
+
+The server listens on https://localhost:7254. It starts the Vite dev server for the web app through the ASP.NET Core SPA proxy, and the web app is served on https://localhost:54979. In development the server also serves Swagger UI at `/swagger`.
 
 Office add-in, with the server running:
 
@@ -102,6 +101,18 @@ npm run build
 ```
 
 Office add-in, in `ChatUiT.Office/`: `npm run typecheck`, `npm run lint`, `npm run test:fixtures` and `npm run validate`.
+
+## Build for production
+
+```bash
+dotnet publish ChatUiT.Server/ChatUiT.Server.csproj -c Release -o publish
+```
+
+The output holds the server, the built web app and the built Office add-in. The server runs from the output with:
+
+```bash
+dotnet publish/ChatUiT.Server.dll
+```
 
 ## Deploy
 
