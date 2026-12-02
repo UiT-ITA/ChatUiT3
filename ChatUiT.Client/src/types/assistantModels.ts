@@ -87,6 +87,10 @@ export interface AssistantSummaryDto {
     canBeDefault: boolean;
     createdBy?: string;
     availableToolIds: string[];
+    /** Shared assistants only. Absent on system assistants. */
+    systemPrompt?: string;
+    /** Shared assistants only. Absent on system assistants. */
+    files?: AssistantFileDto[];
     /** See FullAssistantDto.promptTokenCounts. */
     promptTokenCounts: Record<string, number>;
     /** The part of promptTokenCounts the knowledge-files section adds, per scheme. */

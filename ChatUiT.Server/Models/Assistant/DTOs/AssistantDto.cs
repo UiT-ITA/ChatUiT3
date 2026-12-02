@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace ChatUiT.Server.Models;
 
@@ -104,6 +105,14 @@ public class AssistantSummaryDto
     public string CreatedBy { get; set; } = string.Empty;
 
     public List<string> AvailableToolIds { get; set; } = new List<string>();
+
+    /// <summary>Shared assistants only. Left out on system assistants.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SystemPrompt { get; set; }
+
+    /// <summary>Shared assistants only. Left out on system assistants.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<AssistantFileDto>? Files { get; set; }
 
     /// <inheritdoc cref="FullAssistantDto.PromptTokenCounts"/>
     public Dictionary<string, int> PromptTokenCounts { get; set; } = new();

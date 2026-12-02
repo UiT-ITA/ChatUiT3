@@ -318,6 +318,7 @@
     },
     "createdBy": "Created by",
     "noToolsSelected": "No toolboxes",
+    "noSystemPrompt": "No system prompt",
     "addExternal": {
       "title": "Add Shared Assistant",
       "placeholder": "Enter assistant ID",

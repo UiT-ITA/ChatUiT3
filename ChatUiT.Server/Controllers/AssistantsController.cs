@@ -149,11 +149,25 @@ public class AssistantsController : ControllerBase
         }
     }
 
+    /// <summary>Whether the caller may read the assistant's files: an editor, or a user who added the shared assistant.</summary>
+    private async Task<bool> CanReadAssistantFilesAsync(string assistantId)
+    {
+        if (await CanEditAssistantAsync(assistantId))
+        {
+            return true;
+        }
+
+        var assistant = await _assistantService.GetAssistantByIdAsync(assistantId);
+        return assistant != null
+            && !assistant.IsSystem
+            && await _assistantService.IsInUserListAsync(assistant, GetCurrentUserId(), _userService.GetUserAccess(User));
+    }
+
     /// <summary>The original of an assistant file, shown inline, or saved as a file with download=true.</summary>
     [HttpGet("{assistantId}/files/{fileId}/content")]
     public async Task<IActionResult> GetAssistantFileContent(string assistantId, string fileId, [FromQuery] bool download, CancellationToken cancellationToken)
     {
-        if (!await CanEditAssistantAsync(assistantId))
+        if (!await CanReadAssistantFilesAsync(assistantId))
         {
             return ApiErrors.NotFound(ErrorCodes.AssistantFileNotFound);
         }

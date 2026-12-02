@@ -19,6 +19,8 @@ import Scroller from '../common/Scroller';
 import PillButton from '../common/PillButton';
 import AssistantForm from './AssistantForm';
 import AssistantDeleteFooter from './AssistantDeleteFooter';
+import KnowledgeFileList from './KnowledgeFileList';
+import { assistantFilesEndpoint } from '../../services/fileService';
 import AddExternalAssistant from './AddExternalAssistant';
 import ShareModal from './ShareModal';
 import Button from '../common/Button';
@@ -135,6 +137,42 @@ const AssistantsPage: React.FC = () => {
           <Text as="div" variant="caption" tone="muted">{t('assistants.noToolsSelected')}</Text>
         )}
       </Box>
+    );
+  };
+
+  // Shows the system prompt and knowledge files of a shared assistant, read-only.
+  const renderSharedPromptAndFiles = (assistant: AssistantSummaryDto) => {
+    const files = assistant.files ?? [];
+    return (
+      <>
+        <Box mb="xl">
+          <Text as="div" variant="overline" block mb="sm">{t('assistants.form.systemPrompt')}</Text>
+          {assistant.systemPrompt ? (
+            <Text as="div" wrap="pre" breakWord>{assistant.systemPrompt}</Text>
+          ) : (
+            <Text as="div" variant="caption" tone="muted">{t('assistants.noSystemPrompt')}</Text>
+          )}
+        </Box>
+        <Box mb="xl">
+          <Text as="div" variant="overline" block mb="sm">{t('assistants.knowledge.title')}</Text>
+          <Stack gap="lg">
+            {(['alwaysLoaded', 'selectiveLoaded'] as const).map(category => (
+              <KnowledgeFileList
+                key={category}
+                title={t(`assistants.knowledge.categories.${category}.title`)}
+                description={t(`assistants.knowledge.categories.${category}.description`)}
+                emptyLabel={t('assistants.knowledge.noFilesAdded')}
+                items={files
+                  .filter(file => file.category === category)
+                  .map(file => ({ id: file.id, name: file.sourceFilename, description: file.description, fileId: file.id }))}
+                filesEndpoint={assistantFilesEndpoint(assistant.id)}
+                disabled
+                allowItemDescription={category === 'selectiveLoaded'}
+              />
+            ))}
+          </Stack>
+        </Box>
+      </>
     );
   };
 
@@ -287,6 +325,8 @@ const AssistantsPage: React.FC = () => {
               </Stack>
               {model?.description && <Text as="div" variant="caption" tone="muted" mt="xs">{model.description}</Text>}
             </Box>
+
+            {variant === 'shared' && renderSharedPromptAndFiles(assistant as AssistantSummaryDto)}
 
             {variant === 'shared' && renderSharedTools((assistant as AssistantSummaryDto).availableToolIds)}
 
