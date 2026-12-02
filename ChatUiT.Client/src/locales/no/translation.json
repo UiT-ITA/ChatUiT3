@@ -318,6 +318,7 @@
     },
     "createdBy": "Opprettet av",
     "noToolsSelected": "Ingen verktøykasser",
+    "noSystemPrompt": "Ingen systemprompt",
     "addExternal": {
       "title": "Legg til delt assistent",
       "placeholder": "Skriv inn assistent-ID",

@@ -17,8 +17,8 @@ interface KnowledgeFileListProps {
   title: string;
   description: string;
   emptyLabel: string;
-  /** Called with the picked files that are of a supported type and within the size limit. */
-  onFilesSelected: (files: File[]) => void;
+  /** Called with the picked files that are of a supported type and within the size limit. Without it the list has no add button. */
+  onFilesSelected?: (files: File[]) => void;
   /** Where the stored files are, for opening their originals. Without it a file does not open. */
   filesEndpoint?: string;
   items?: KnowledgeFileItemData[];
@@ -69,7 +69,7 @@ const KnowledgeFileList = ({
         accepted.push(file);
       }
     }
-    if (accepted.length > 0) onFilesSelected(accepted);
+    if (accepted.length > 0) onFilesSelected?.(accepted);
   };
 
   return (
@@ -86,7 +86,7 @@ const KnowledgeFileList = ({
           </>
         )}
         description={description}
-        action={(
+        action={onFilesSelected && (
           <FileInput multiple accept={SUPPORTED_IMPORT_ACCEPT} value={NO_FILES} onValueChange={(_, details) => handleFiles(details.added)} disabled={isDisabled}>
             <FileInputTrigger render={<Button variant="subtle" size="small" disabled={isDisabled}>{t('assistants.knowledge.addFiles')}</Button>} />
           </FileInput>

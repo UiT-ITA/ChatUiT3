@@ -673,7 +673,7 @@ namespace ChatUiT.Server.Services
             {
                 Owned = result.Owned.Select(assistant => MapToFullAssistantDto(assistant, promptTokens[assistant.Id], user, eligibleModelIds)).ToList(),
                 System = result.System.Select(assistant => MapToAssistantSummaryDto(assistant, promptTokens[assistant.Id], user, eligibleModelIds)).ToList(),
-                Shared = result.Shared.Select(assistant => MapToAssistantSummaryDto(assistant, promptTokens[assistant.Id], user, eligibleModelIds)).ToList(),
+                Shared = result.Shared.Select(assistant => MapToAssistantSummaryDto(assistant, promptTokens[assistant.Id], user, eligibleModelIds, includePromptAndFiles: true)).ToList(),
                 DefaultAssistantId = user?.Preferences.DefaultAssistantId
             };
         }
@@ -1055,10 +1055,15 @@ namespace ChatUiT.Server.Services
             Assistant assistant,
             PromptTokenCounts promptTokenCounts,
             UserInfo? user = null,
-            HashSet<string>? eligibleModelIds = null)
+            HashSet<string>? eligibleModelIds = null,
+            bool includePromptAndFiles = false)
         {
             return new AssistantSummaryDto
             {
+                SystemPrompt = includePromptAndFiles ? assistant.ChatSettings.SystemPrompt : null,
+                Files = includePromptAndFiles
+                    ? assistant.Files.Select(file => MapAssistantFileDto(file, promptTokenCounts.Files.GetValueOrDefault(file.Id))).ToList()
+                    : null,
                 PromptTokenCounts = promptTokenCounts.Prompt,
                 KnowledgeTokenCounts = promptTokenCounts.Knowledge,
                 Id = assistant.Id,
