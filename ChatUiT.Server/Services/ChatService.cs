@@ -1067,39 +1067,137 @@ public partial class ChatService : IChatService
 
     #region Standard
 
-    public Task<string> GetResponseAsync(string userId, string chatId, Models.ChatMessage userMessage)
-    {
-        throw new NotImplementedException("GetResponseAsync is not implemented yet.");
-    }
-    public Task<string> GetResponseAsync(string userId, string chatId)
-    {
-        throw new NotImplementedException("GetResponseAsync is not implemented yet.");
-    }
+    public async Task<string> GetResponseAsync(string userId, string chatId, Models.ChatMessage userMessage)
+        => await JoinAsync(GetStreamingResponseAsync(userId, chatId, userMessage));
+
+    public async Task<string> GetResponseAsync(string userId, string chatId)
+        => await JoinAsync(GetStreamingResponseAsync(userId, chatId));
 
     // AI Response without chat
-    public Task<string> GetResponseAsync(string userId, ChatSettings settings, List<Models.ChatMessage> messages)
+    public async Task<string> GetResponseAsync(string userId, ChatSettings settings, List<Models.ChatMessage> messages)
+        => await JoinAsync(GetStreamingResponseAsync(userId, settings, messages));
+
+    private static async Task<string> JoinAsync(IAsyncEnumerable<string> parts)
     {
-        throw new NotImplementedException("GetResponseAsync is not implemented yet.");
+        var text = new StringBuilder();
+        await foreach (var part in parts)
+        {
+            text.Append(part);
+        }
+
+        return text.ToString();
     }
 
     #endregion Standard
 
     #region Streaming
 
-    public Task<string> GetStreamingResponseAsync(string userId, string chatId, Models.ChatMessage userMessage)
-    {
-        throw new NotImplementedException("GetStreamingResponseAsync is not implemented yet.");
-    }
+    public IAsyncEnumerable<string> GetStreamingResponseAsync(string userId, string chatId, Models.ChatMessage userMessage)
+        => StreamChatResponseAsync(userId, chatId, userMessage);
 
-    public Task<string> GetStreamingResponseAsync(string userId, string chatId)
-    {
-        throw new NotImplementedException("GetStreamingResponseAsync is not implemented yet.");
-    }
+    public IAsyncEnumerable<string> GetStreamingResponseAsync(string userId, string chatId)
+        => StreamChatResponseAsync(userId, chatId, null);
 
     // Streaming AI Response without chat
-    public Task<string> GetStreamingResponseAsync(string userId, ChatSettings settings, List<Models.ChatMessage> messages)
+    public async IAsyncEnumerable<string> GetStreamingResponseAsync(string userId, ChatSettings settings, List<Models.ChatMessage> messages)
     {
-        throw new NotImplementedException("GetStreamingResponseAsync is not implemented yet.");
+        await foreach (var part in StreamResponseAsync(userId, null, settings, messages))
+        {
+            yield return part;
+        }
+    }
+
+    /// <summary>The chat's messages, then <paramref name="userMessage"/> when given, on the chat's assistant.</summary>
+    private async IAsyncEnumerable<string> StreamChatResponseAsync(string userId, string chatId, Models.ChatMessage? userMessage)
+    {
+        var chat = await GetChatByIdAsync(userId, chatId)
+            ?? throw new InvalidOperationException($"Chat {chatId} not found for user {userId}");
+        if (string.IsNullOrWhiteSpace(chat.AssistantId))
+        {
+            throw new InvalidOperationException($"Chat {chatId} has no assistant");
+        }
+
+        var assistant = await _assistantService.GetAssistantByIdAsync(chat.AssistantId)
+            ?? throw new InvalidOperationException($"Assistant {chat.AssistantId} not found");
+        if (assistant.ChatSettings?.Model == null)
+        {
+            throw new InvalidOperationException($"Assistant {assistant.Id} has no model configured");
+        }
+
+        if (assistant.IsSystem && assistant.Access != null && !assistant.Access.Allows(ToolSessionInput.Anonymous.Access))
+        {
+            throw new InvalidOperationException($"User {userId} may not use system assistant {assistant.Id}");
+        }
+
+        var messages = userMessage == null ? chat.Messages : [.. chat.Messages, userMessage];
+        var settings = new ChatSettings
+        {
+            Model = assistant.ChatSettings.Model,
+            SystemPrompt = SystemPromptAssembler.Build(
+                assistant.ChatSettings.SystemPrompt,
+                assistant.ChatSettings.PromptSnippets,
+                new PromptUserContext(string.Empty, string.Empty, string.Empty, string.Empty),
+                [],
+                new HashSet<string>(),
+                canLoadOnDemand: false),
+            ReasoningEffort = assistant.ChatSettings.ReasoningEffort
+        };
+
+        await foreach (var part in StreamResponseAsync(userId, chatId, settings, messages))
+        {
+            yield return part;
+        }
+    }
+
+    /// <summary>
+    /// Runs <paramref name="messages"/> on the model of <paramref name="settings"/> with its system
+    /// prompt and no tools, and yields the text of the answer.
+    /// </summary>
+    private async IAsyncEnumerable<string> StreamResponseAsync(string userId, string? chatId, ChatSettings settings, List<Models.ChatMessage> messages)
+    {
+        var modelWithEndpoint = await _modelService.GetModelWithEndpointAsync<LanguageModel>(settings.Model.Id)
+            ?? throw new InvalidOperationException($"Model {settings.Model.Id} not found or has no endpoint configured");
+        var (endpoint, model) = modelWithEndpoint;
+        if (!_providers.Supports(endpoint.EndpointType))
+        {
+            throw new NotSupportedException($"No AI provider is registered for endpoint type {endpoint.EndpointType}.");
+        }
+
+        var resolvedSettings = new ChatSettings
+        {
+            Model = model,
+            SystemPrompt = settings.SystemPrompt,
+            Temperature = settings.Temperature,
+            ReasoningEffort = Assistant.NormalizeEffort(model.Capabilities, settings.ReasoningEffort)
+        };
+
+        var request = new AiRequest
+        {
+            Model = model,
+            Endpoint = endpoint,
+            SystemPrompt = resolvedSettings.SystemPrompt,
+            Messages = AiInputItem.From(messages),
+            Parameters = ChatParameterResolver.Resolve(model.Capabilities, resolvedSettings)
+        };
+
+        var context = new ToolExecutionContext
+        {
+            UserId = userId,
+            ChatId = chatId,
+            MessageId = Guid.NewGuid().ToString(),
+            Access = ToolSessionInput.Anonymous.Access,
+            Tokens = ToolSessionInput.Anonymous.Tokens,
+            Model = model,
+            Endpoint = endpoint
+        };
+
+        await foreach (var chunk in _conversationRunner.StreamAsync(request, context, new MessageActivity(), new List<TranscriptItem>()))
+        {
+            if (chunk.Kind == ChatStreamChunkKind.Text && !string.IsNullOrEmpty(chunk.Text))
+            {
+                yield return chunk.Text;
+            }
+        }
     }
 
     #endregion Streaming

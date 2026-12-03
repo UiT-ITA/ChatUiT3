@@ -76,19 +76,24 @@ public interface IChatService
     Task<ToolCallResponseResultDto> RespondToToolCallAsync(string userId, string chatId, string messageId, string toolCallId, ToolCallResponseDto response, PromptUserContext promptUser, ToolSessionInput tools);
 
     // AI Response
+    // The answer is not stored and no tools are offered. A chat response runs on the chat's assistant
+    // without user details, with the chat's messages as history.
+    /// <summary>The answer to the chat's messages followed by <paramref name="userMessage"/>.</summary>
     Task<string> GetResponseAsync(string userId, string chatId, ChatMessage userMessage);
+    /// <summary>The answer to the chat's messages.</summary>
     Task<string> GetResponseAsync(string userId, string chatId);
 
     // AI Response without chat
+    /// <summary>The answer to <paramref name="messages"/> on the model and system prompt of <paramref name="settings"/>.</summary>
     Task<string> GetResponseAsync(string userId, ChatSettings settings, List<ChatMessage> messages);
 
     // Streaming AI Response
-    // Response is a stream of strings, which can be concatenated to form the full response.
-    Task<string> GetStreamingResponseAsync(string userId, string chatId, ChatMessage userMessage);
-    Task<string> GetStreamingResponseAsync(string userId, string chatId);
+    // The text parts of the answer, which concatenate to the full answer.
+    IAsyncEnumerable<string> GetStreamingResponseAsync(string userId, string chatId, ChatMessage userMessage);
+    IAsyncEnumerable<string> GetStreamingResponseAsync(string userId, string chatId);
 
     // Streaming AI Response without chat
-    Task<string> GetStreamingResponseAsync(string userId, ChatSettings settings, List<ChatMessage> messages);
+    IAsyncEnumerable<string> GetStreamingResponseAsync(string userId, ChatSettings settings, List<ChatMessage> messages);
 }
 
 /// <summary>How a retry, edit or branch of a message went.</summary>
