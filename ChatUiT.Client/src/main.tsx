@@ -76,9 +76,6 @@ async function startOnWeb(): Promise<void> {
     msalInstance.setActiveAccount(msalInstance.getAllAccounts()[0])
   }
 
-  // Resolves false when a redirect to login has started instead.
-  let hasToken = Promise.resolve(true)
-
   if (!msalInstance.getActiveAccount()) {
     try {
       await authService.login()
@@ -90,16 +87,14 @@ async function startOnWeb(): Promise<void> {
       trackError('auth', { message: 'Sign-in failed', error })
     }
   } else {
-    // Overlap the API token request with the app download. A cached account
-    // whose session has expired redirects here, before the app renders.
-    hasToken = authService.getAccessToken().then(token => token !== null, () => true)
+    // Requests the API token while the app downloads and renders. A cached account
+    // whose session has expired redirects to login from here.
+    authService.getAccessToken().catch(() => undefined)
   }
 
   app ??= loadApp()
-  const [{ renderApp }, proceed] = await Promise.all([app, hasToken])
-  if (proceed) {
-    renderApp()
-  }
+  const { renderApp } = await app
+  renderApp()
 }
 
 start()

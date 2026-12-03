@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals-react";
 import apiService from "./apiService";
+import { setTrainingPassed } from "./trainingGate";
 
 /** The user's stored result of the mandatory training, and the current course it is compared to. */
 export interface TrainingStatus {
@@ -66,8 +67,14 @@ export const trainingStatusSignal = signal<TrainingStatus | undefined>(undefined
 /** True while the training screen is shown over the app. */
 export const trainingOpenSignal = signal(false);
 
+/** Sets the training status, and records it in the training gate. */
+function setTrainingStatus(status: TrainingStatus): void {
+    trainingStatusSignal.value = status;
+    setTrainingPassed(status.completed);
+}
+
 export async function loadTrainingStatus(): Promise<void> {
-    trainingStatusSignal.value = await apiService<TrainingStatus>(TRAINING_ENDPOINT);
+    setTrainingStatus(await apiService<TrainingStatus>(TRAINING_ENDPOINT));
 }
 
 export function fetchTrainingCourse(language: string): Promise<TrainingCourse> {
@@ -85,7 +92,7 @@ export async function submitTraining(version: number, answers: Record<string, st
     if (result.passed) {
         trainingOpenSignal.value = true;
     }
-    trainingStatusSignal.value = result.status;
+    setTrainingStatus(result.status);
     return result;
 }
 
