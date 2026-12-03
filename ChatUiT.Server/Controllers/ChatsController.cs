@@ -29,6 +29,7 @@ public class ChatsController : ControllerBase
     private readonly IModelService _modelService;
     private readonly IUserTokenProviderFactory _tokenProviders;
     private readonly FileService _fileService;
+    private readonly ChatExportService _chatExportService;
 
     public ChatsController(
         IChatService chatService,
@@ -39,8 +40,10 @@ public class ChatsController : ControllerBase
         IAssistantService assistantService,
         IModelService modelService,
         IUserTokenProviderFactory tokenProviders,
-        FileService fileService)
+        FileService fileService,
+        ChatExportService chatExportService)
     {
+        _chatExportService = chatExportService;
         _tokenProviders = tokenProviders;
         _fileService = fileService;
         _chatService = chatService;
@@ -122,6 +125,43 @@ public class ChatsController : ControllerBase
         var chats = await _chatService.GetChatListAsync(userId);
         var chatDtos = chats.Select(MapToHeaderDto);
         return Ok(chatDtos);
+    }
+
+    /// <summary>Deletes every chat of the caller, favourites included, with their files.</summary>
+    [HttpDelete]
+    public async Task<ActionResult> DeleteAllChats()
+    {
+        var deleted = await _chatService.DeleteAllChatsAsync(GetCurrentUserId());
+        _telemetry.AllChatsDeleted(deleted);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Every chat of the caller as a zip: all chats in one file in the format (json, markdown or
+    /// txt), and the originals of their files under files/. The zip is written to a temporary
+    /// file, then sent.
+    /// </summary>
+    [HttpGet("export")]
+    public async Task<IActionResult> ExportChats([FromQuery] string format, CancellationToken cancellationToken)
+    {
+        if (format == null || !ChatExportService.FileExtensions.ContainsKey(format))
+        {
+            return ApiErrors.BadRequest(ErrorCodes.RequestInvalid, "The format must be json, markdown or txt.");
+        }
+
+        var zip = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
+        try
+        {
+            await _chatExportService.WriteAsync(GetCurrentUserId(), format, zip, cancellationToken);
+            zip.Position = 0;
+        }
+        catch
+        {
+            await zip.DisposeAsync();
+            throw;
+        }
+
+        return File(zip, "application/zip", $"chatuit-export-{DateTime.UtcNow:yyyy-MM-dd}.zip");
     }
 
     [HttpGet("{chatId}")]

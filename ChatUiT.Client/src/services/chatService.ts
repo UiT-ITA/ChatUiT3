@@ -251,6 +251,29 @@ export async function deleteChat(chatId: string): Promise<void> {
   }
 }
 
+/** Deletes every chat of the user on the server, favourites included, and every local trace of them. */
+export async function deleteAllChats(): Promise<void> {
+  await apiService.delete('/api/Chats');
+
+  chatListSignal.value = [];
+  chatCache.clear();
+  chatNotFoundCache.clear();
+  fileContentCache.clear();
+}
+
+/** Downloads every chat of the user as a zip: all chats in one file in the format, and the chats' files. */
+export async function exportChats(format: 'json' | 'markdown' | 'txt'): Promise<void> {
+  const blob = await apiService.getBlob(`/api/Chats/export?format=${encodeURIComponent(format)}`);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `chatuit-export-${new Date().toISOString().split('T')[0]}.zip`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 /**
  * Sends the message with its files. `answers` are answers the user gave to calls the chat waits
  * on, sent with it. Throws MessageNotSentError when the message could not be sent.

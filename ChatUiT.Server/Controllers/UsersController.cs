@@ -60,6 +60,43 @@ public class UsersController : ControllerBase
         return Ok(MapToDto(user.Preferences.Profile));
     }
 
+    [HttpGet("~/api/users/me/chat-retention")]
+    public async Task<ActionResult<ChatRetentionDto>> GetChatRetention()
+    {
+        var user = await _databaseService.GetUserAsync(_userService.GetCurrentUserId(User));
+        return Ok(MapToDto(user?.Preferences.ChatRetention ?? new ChatRetentionSettings()));
+    }
+
+    [HttpPut("~/api/users/me/chat-retention")]
+    public async Task<ActionResult<ChatRetentionDto>> UpdateChatRetention([FromBody] ChatRetentionDto request)
+    {
+        if (request.Period == null || !ChatRetentionSettings.Periods.ContainsKey(request.Period))
+        {
+            return Errors.ApiErrors.BadRequest(Errors.ErrorCodes.RequestInvalid, "The period must be 1week, 1month, 3months, 1year or forever.");
+        }
+
+        var user = await _databaseService.GetUserAsync(_userService.GetCurrentUserId(User));
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        user.Preferences.ChatRetention = new ChatRetentionSettings
+        {
+            Period = request.Period,
+            AutoDelete = request.AutoDelete
+        };
+
+        await _databaseService.UpdateUserAsync(user);
+        return Ok(MapToDto(user.Preferences.ChatRetention));
+    }
+
+    private static ChatRetentionDto MapToDto(ChatRetentionSettings retention) => new()
+    {
+        Period = retention.Period,
+        AutoDelete = retention.AutoDelete
+    };
+
     private static string Clamp(string? value, int maxLength)
     {
         var trimmed = (value ?? string.Empty).Trim();

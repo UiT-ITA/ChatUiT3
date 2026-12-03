@@ -95,6 +95,25 @@ public partial class DatabaseService
         });
     }
 
+    public async Task<List<(string UserId, ChatRetentionSettings Retention)>> GetUsersWithChatRetentionAsync()
+    {
+        await EnsureInitializedAsync();
+
+        var users = new List<(string, ChatRetentionSettings)>();
+        using var iterator = _userContainer!.GetItemQueryIterator<UserDocument>(
+            new QueryDefinition("SELECT * FROM c WHERE c.preferences.ChatRetention.AutoDelete = true"));
+
+        while (iterator.HasMoreResults)
+        {
+            foreach (var document in await iterator.ReadNextAsync())
+            {
+                users.Add((document.UserId, document.Preferences.ChatRetention));
+            }
+        }
+
+        return users;
+    }
+
     private static UserInfo MapUser(UserDocument document)
     {
         return new UserInfo

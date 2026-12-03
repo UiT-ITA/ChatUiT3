@@ -21,6 +21,10 @@ public interface IChatService
     /// <summary>Allows red data in the chat, and switches it to <paramref name="assistantId"/> when given.</summary>
     Task EnableRedAsync(string userId, string chatId, string? assistantId);
     Task DeleteChatAsync(string userId, string chatId);
+    /// <summary>Deletes every chat of the user with its files. Returns the number of chats deleted.</summary>
+    Task<int> DeleteAllChatsAsync(string userId);
+    /// <summary>Deletes the user's chats, other than favourites, last updated before <paramref name="cutoff"/>, with their files. Returns the number of chats deleted.</summary>
+    Task<int> DeleteChatsNotUpdatedSinceAsync(string userId, DateTime cutoff);
     
     // Message Operations
     Task SendMessageAsync(string userId, string chatId, ChatMessage message, PromptUserContext promptUser);

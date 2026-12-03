@@ -4,9 +4,7 @@ export interface AppSettings {
   
   // Personalization lives server-side, see userProfileService
 
-  // Data Control
-  chatRetentionPeriod: '1week' | '1month' | '3months' | '1year' | 'forever';
-  autoDeleteOldChats: boolean;
+  // Data Control. Chat retention lives server-side, see chatRetentionService
   exportFormat: 'json' | 'markdown' | 'txt';
 
   // How the assistant page shows assistants
@@ -17,8 +15,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   language: 'en-US',
   
   // Data Control
-  chatRetentionPeriod: 'forever',
-  autoDeleteOldChats: false,
   exportFormat: 'json',
 
   assistantView: 'cards',
