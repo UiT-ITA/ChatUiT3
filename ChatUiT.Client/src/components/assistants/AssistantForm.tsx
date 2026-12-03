@@ -519,10 +519,10 @@ const AssistantForm: React.FC<AssistantFormProps> = ({
                         <>
                           {model.description}
                           <Stack as="span" direction="row" wrap gap="xs" columnGap="md" mt="xs">
-                            <Text variant="meta" wrap="nowrap">Context: {model.capabilities.contextSize.toLocaleString()}</Text>
-                            <Text variant="meta" wrap="nowrap">Output: {model.capabilities.maxOutputTokens.toLocaleString()}</Text>
+                            <Text variant="meta" wrap="nowrap">{t('assistants.form.modelCapabilities.context', { value: model.capabilities.contextSize.toLocaleString(i18n.language) })}</Text>
+                            <Text variant="meta" wrap="nowrap">{t('assistants.form.modelCapabilities.output', { value: model.capabilities.maxOutputTokens.toLocaleString(i18n.language) })}</Text>
                             {model.capabilities.knowledgeCutoff && (
-                              <Text variant="meta" wrap="nowrap">Knowledge: {model.capabilities.knowledgeCutoff}</Text>
+                              <Text variant="meta" wrap="nowrap">{t('assistants.form.modelCapabilities.knowledge', { value: model.capabilities.knowledgeCutoff })}</Text>
                             )}
                           </Stack>
                           {modelBudget?.used !== undefined && modelBudget.used > modelBudget.limit && (
