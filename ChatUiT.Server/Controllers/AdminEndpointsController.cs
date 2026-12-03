@@ -106,7 +106,7 @@ public class AdminEndpointsController : ControllerBase
             return ApiErrors.NotFound(ErrorCodes.EndpointNotFound, $"Endpoint with id {id} not found.");
         }
 
-        if (endpoint.EndpointType != EndpointType.MicrosoftFoundry
+        if (endpoint.EndpointType is not (EndpointType.MicrosoftFoundry or EndpointType.AzureOpenAI)
             || !Uri.TryCreate(endpoint.Url, UriKind.Absolute, out var endpointUri))
         {
             return Ok(new List<EndpointDeploymentDto>());

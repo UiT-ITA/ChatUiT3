@@ -4,7 +4,7 @@ ChatUiT is UiT's AI chat service. Users sign in with their UiT account and chat 
 
 ## Features
 
-- Chat with models from Azure OpenAI, Microsoft Foundry, Anthropic and other OpenAI-compatible hosts. Admins add endpoints and models in the app.
+- Chat with models from Azure OpenAI, Microsoft Foundry and Anthropic. Admins add endpoints and models in the app.
 - Assistants with their own instructions, files and tools. Users make private assistants and share them. Admins make system assistants for roles and Entra groups.
 - File upload. PDF, Word, PowerPoint, Excel, images and text files are converted for the model. The original files are kept in Azure Blob Storage.
 - Image generation.
