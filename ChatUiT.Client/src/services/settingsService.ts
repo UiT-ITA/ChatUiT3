@@ -1,7 +1,7 @@
 import { AppSettings, DEFAULT_SETTINGS } from '../types/settingsModels';
-import { colorScheme, textSize, theme } from './appearance';
 import { initializeI18n } from '../i18n';
 import { trackError } from './telemetryService';
+import { deleteAllChats, exportChats } from './chatService';
 
 const SETTINGS_STORAGE_KEY = 'chatuit-settings';
 
@@ -72,31 +72,11 @@ export class SettingsService {
     return newSettings;
   }
 
-  static exportData(format: 'json' | 'markdown' | 'txt'): void {
-    // Exports the settings only. `format` picks the file extension; the payload is always JSON.
-    const data = {
-      settings: { ...this.loadSettings(), theme: theme.get().value, mode: colorScheme.get().value, size: textSize.get().value },
-      exportDate: new Date().toISOString(),
-      format: format,
-    };
-
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: 'application/json',
-    });
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `chatuit-export-${new Date().toISOString().split('T')[0]}.${format}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  static exportData(format: 'json' | 'markdown' | 'txt'): Promise<void> {
+    return exportChats(format);
   }
 
-  static deleteAllData(): void {
-    // Local browser storage only — nothing stored server-side is deleted.
-    localStorage.clear();
-    window.location.reload();
+  static deleteAllData(): Promise<void> {
+    return deleteAllChats();
   }
 }

@@ -28,8 +28,6 @@ Resten av fanen forteller hver assistent litt om deg, så du ikke må gjenta det
 
 ## Datakontroll
 
-> [!NOT_IMPLEMENTED]
-
-- **Lagringsperiode for samtaler** og **Slett gamle samtaler automatisk** fjerner samtaler som er eldre enn valgt periode, fra én uke til aldri.
-- **Eksporter samtalehistorikk** laster ned alle samtalene dine i valgt format: JSON, Markdown eller ren tekst.
-- **Slett alle samtaler** fjerner alle samtaler i kontoen din. Dette kan ikke angres.
+- **Lagringsperiode for samtaler** og **Slett gamle samtaler automatisk**: når automatisk sletting er på, slettes samtaler som ikke er endret innenfor valgt periode, fra én uke til ett år. Favorittmerkede samtaler slettes aldri automatisk. Med perioden satt til for alltid slettes ingen samtaler. Sjekken kjører én gang i timen.
+- **Eksporter data** laster ned en zip-fil med alle samtalene dine, også favoritter og røde samtaler, i valgt format: JSON, Markdown eller ren tekst. Zip-fila inneholder også filene som er lagt ved samtalene.
+- **Slett alle samtaler** sletter alle samtaler i kontoen din, også favoritter, med meldinger og vedlagte filer. Innstillingene dine beholdes. Dette kan ikke angres.

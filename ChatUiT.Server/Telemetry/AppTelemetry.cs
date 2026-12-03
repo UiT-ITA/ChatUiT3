@@ -62,6 +62,15 @@ public sealed class AppTelemetry
             ["age_days"] = ageDays
         });
 
+    public void AllChatsDeleted(int chatCount) =>
+        Usage("chat.all_deleted", new() { ["chat.count"] = chatCount });
+
+    public void ChatsAutoDeleted(int chatCount, string period) =>
+        Operational(LogLevel.Information, "chat.auto_deleted", new() { ["chat.count"] = chatCount, ["retention.period"] = period });
+
+    public void ChatAutoDeleteFailed(Exception exception) =>
+        Error("chat.auto_delete_failed", new(), exception);
+
     public void ChatNamingUnavailable(string reason, string? modelId, string? endpointType) =>
         Operational(LogLevel.Warning, "chat.naming_unavailable", new()
         {

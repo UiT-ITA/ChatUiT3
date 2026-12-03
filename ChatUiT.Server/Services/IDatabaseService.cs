@@ -11,6 +11,8 @@ public interface IDatabaseService
     Task<UserInfo?> GetUserAsync(string userId);
     Task<bool> UpdateUserAsync(UserInfo user);
     Task SetUserTrainingAsync(string userId, TrainingResult training);
+    /// <summary>The users who have switched on automatic deletion of old chats, with their setting.</summary>
+    Task<List<(string UserId, ChatRetentionSettings Retention)>> GetUsersWithChatRetentionAsync();
 
     // Chat management
     Task<List<ChatHeader>> GetChatListAsync(string userId);

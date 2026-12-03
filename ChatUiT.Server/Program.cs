@@ -144,6 +144,8 @@ builder.Services.AddSingleton<IDatabaseService, DatabaseService>();
 builder.Services.AddSingleton<IModelService, ModelService>();
 builder.Services.AddSingleton<ISettingsService, SettingsService>();
 builder.Services.AddSingleton<IChatService, ChatService>();
+builder.Services.AddSingleton<ChatExportService>();
+builder.Services.AddHostedService<ChatRetentionService>();
 builder.Services.AddSingleton<IAssistantService, AssistantService>();
 // One IApiProtocol per wire protocol and one IAiProvider (host) per EndpointType. A host
 // composes the URL for the model's protocol and hands off to that protocol's adapter; the

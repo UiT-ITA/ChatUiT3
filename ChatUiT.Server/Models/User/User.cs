@@ -39,6 +39,30 @@ public class UserPreferences
     /// edits a shared or system assistant.
     /// </summary>
     public string? DefaultAssistantId { get; set; }
+
+    public ChatRetentionSettings ChatRetention { get; set; } = new ChatRetentionSettings();
+}
+
+/// <summary>How long the user's chats are kept before they are deleted automatically.</summary>
+public class ChatRetentionSettings
+{
+    public const string Forever = "forever";
+
+    /// <summary>The periods the user can choose, with their length. Forever has no length.</summary>
+    public static readonly IReadOnlyDictionary<string, TimeSpan?> Periods = new Dictionary<string, TimeSpan?>
+    {
+        ["1week"] = TimeSpan.FromDays(7),
+        ["1month"] = TimeSpan.FromDays(30),
+        ["3months"] = TimeSpan.FromDays(90),
+        ["1year"] = TimeSpan.FromDays(365),
+        [Forever] = null
+    };
+
+    /// <summary>One of the keys of <see cref="Periods"/>.</summary>
+    public string Period { get; set; } = Forever;
+
+    /// <summary>Chats not updated within the period, other than favourites, are deleted.</summary>
+    public bool AutoDelete { get; set; }
 }
 
 public class NotificationSettings

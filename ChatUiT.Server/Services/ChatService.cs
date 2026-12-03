@@ -285,6 +285,59 @@ public class ChatService : IChatService
         NotifyChatListUpdated(userId);
     }
 
+    public async Task<int> DeleteAllChatsAsync(string userId)
+    {
+        var chats = await _databaseService.GetChatListAsync(userId);
+        var deleted = 0;
+        try
+        {
+            foreach (var chat in chats)
+            {
+                await _databaseService.DeleteChatAsync(userId, chat.Id);
+                await _fileService.DeleteAllAsync(chat.Id);
+                deleted++;
+            }
+        }
+        finally
+        {
+            NotifyChatListUpdated(userId);
+        }
+
+        return deleted;
+    }
+
+    public async Task<int> DeleteChatsNotUpdatedSinceAsync(string userId, DateTime cutoff)
+    {
+        var chats = await _databaseService.GetChatListAsync(userId);
+        var deleted = 0;
+        try
+        {
+            foreach (var chat in chats.Where(chat => IsExpired(chat, cutoff)))
+            {
+                // Skips a chat that is gone, a favourite or updated since the list was read.
+                if (await _databaseService.GetChatHeaderAsync(userId, chat.Id) is not { } current || !IsExpired(current, cutoff))
+                {
+                    continue;
+                }
+
+                await _databaseService.DeleteChatAsync(userId, chat.Id);
+                await _fileService.DeleteAllAsync(chat.Id);
+                deleted++;
+            }
+        }
+        finally
+        {
+            if (deleted > 0)
+            {
+                NotifyChatListUpdated(userId);
+            }
+        }
+
+        return deleted;
+    }
+
+    private static bool IsExpired(ChatHeader chat, DateTime cutoff) => !chat.IsFavorite && chat.UpdatedAt < cutoff;
+
     #endregion Chat management
 
     #region Message operations

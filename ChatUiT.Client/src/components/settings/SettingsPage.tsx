@@ -6,6 +6,7 @@ import { useSettings } from '../../hooks/useSettings';
 import { SettingsService } from '../../services/settingsService';
 import { settingsTab } from '../../types/settingsModels';
 import { getUserProfile, updateUserProfile, type UserProfile } from '../../services/userProfileService';
+import { CHAT_RETENTION_PERIODS, getChatRetention, updateChatRetention, type ChatRetention, type ChatRetentionPeriod } from '../../services/chatRetentionService';
 import Select from '../common/Select';
 import TextInput from '../common/TextInput';
 import TextArea from '../common/TextArea';
@@ -81,7 +82,25 @@ const SettingsPage: React.FC = () => {
   const scheme = usePreference(colorScheme).value;
   const size = usePreference(textSize).value;
 
+  const retention = getChatRetention().value;
+  const [exporting, setExporting] = useState(false);
+
   const activeTab = settingsTab(tab);
+
+  const saveRetention = (patch: Partial<ChatRetention>) => {
+    updateChatRetention(patch).catch((error) => console.error('Failed to save chat retention:', error));
+  };
+
+  const exportData = async () => {
+    setExporting(true);
+    try {
+      await SettingsService.exportData(settings.exportFormat);
+    } catch (error) {
+      console.error('Failed to export chats:', error);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <Page fill="grow" flow="block">
@@ -158,12 +177,13 @@ const SettingsPage: React.FC = () => {
         <>
           <SettingRow label={t('settings.dataControl.retentionPeriod.title')}>
             <Select
-              value={settings.chatRetentionPeriod}
-              onChange={(value) => updateSetting('chatRetentionPeriod', value as typeof settings.chatRetentionPeriod)}
+              value={retention?.period ?? 'forever'}
+              onChange={(value) => saveRetention({ period: value as ChatRetentionPeriod })}
+              disabled={!retention}
               inline
               minWidth="2xs"
             >
-              {['1week', '1month', '3months', '1year', 'forever'].map((period) => (
+              {CHAT_RETENTION_PERIODS.map((period) => (
                 <option key={period} value={period}>{t(`settings.dataControl.retentionPeriod.${period}`)}</option>
               ))}
             </Select>
@@ -171,8 +191,9 @@ const SettingsPage: React.FC = () => {
 
           <SettingRow label={t('settings.dataControl.autoDelete.title')}>
             <Switch
-              checked={settings.autoDeleteOldChats}
-              onCheckedChange={(checked) => updateSetting('autoDeleteOldChats', checked)}
+              checked={retention?.autoDelete ?? false}
+              onCheckedChange={(checked) => saveRetention({ autoDelete: checked })}
+              disabled={!retention}
               aria-label={t('settings.dataControl.autoDelete.title')}
             >
               <SwitchThumb />
@@ -193,7 +214,7 @@ const SettingsPage: React.FC = () => {
           </SettingRow>
 
           <Stack direction="row" align="center" gap="md" mt="2xl" pt="xl" border borderSide="top">
-            <Button variant="secondary" onClick={() => SettingsService.exportData(settings.exportFormat)}>
+            <Button variant="secondary" onClick={exportData} disabled={exporting}>
               {t('settings.dataControl.exportData.button')}
             </Button>
             <Button variant="danger" onClick={() => setConfirmDeleteAll(true)}>
@@ -208,7 +229,10 @@ const SettingsPage: React.FC = () => {
         title={t('settings.dataControl.deleteAll.title')}
         message={t('settings.dataControl.deleteAll.confirm')}
         confirmLabel={t('settings.dataControl.deleteAll.button')}
-        onConfirm={() => SettingsService.deleteAllData()}
+        onConfirm={async () => {
+          await SettingsService.deleteAllData();
+          setConfirmDeleteAll(false);
+        }}
         onCancel={() => setConfirmDeleteAll(false)}
       />
     </Page>

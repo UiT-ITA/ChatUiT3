@@ -199,6 +199,14 @@ public sealed class FileService
         return await OpenOriginalAsync(chatId, file, key);
     }
 
+    /// <summary>The original of a file of the chat.</summary>
+    /// <exception cref="FileRequestException">The file has no original.</exception>
+    public async Task<FileDownload> OpenChatFileAsync(string userId, string chatId, ChatFile file)
+    {
+        var key = file.IsEncrypted ? await _chatKeys.GetUserKeyAsync(userId) : null;
+        return await OpenOriginalAsync(chatId, file, key);
+    }
+
     /// <summary>The original of an assistant file. Null when the assistant has no such file.</summary>
     /// <exception cref="FileRequestException">The file has no original.</exception>
     public async Task<FileDownload?> OpenAssistantFileAsync(string assistantId, string fileId)
