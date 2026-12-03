@@ -1248,6 +1248,7 @@
     "invalidGroupIds": "Én eller flere gruppe-id-er er ikke gyldige objekt-id-er.",
     "unknownKnowledgeSources": "Én eller flere av de valgte kunnskapskildene finnes ikke.",
     "courseVersionChanged": "Kurset har en ny versjon. Last inn kurset på nytt og ta testen igjen.",
+    "trainingRequired": "Den obligatoriske opplæringen må fullføres først.",
     "realtimeNoToken": "Kunne ikke koble til serveren fordi du ikke er logget inn.",
     "realtimeConnectionFailed": "Kunne ikke åpne direkteforbindelsen til serveren.",
     "signInFailed": "Innloggingen mislyktes.",

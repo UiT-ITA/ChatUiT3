@@ -90,15 +90,17 @@ const App: React.FC = () => {
     return <InitErrorScreen message={initError} onRetry={retryInit} onSignOut={canSignOut ? logout : undefined} />;
   }
 
-  if (!isAppReady || !trainingStatus) {
+  if (!isAppReady) {
     return <LoadingIndicator />;
   }
 
+  // The app renders while the training status loads, and its API requests wait for the status (trainingGate).
   // A user who has not passed the mandatory training gets the training screen and no other part of the app.
+  const trainingRequired = trainingStatus !== undefined && !trainingCompleted;
   return (
     <>
-    {(!trainingCompleted || trainingOpenSignal.value) && <TrainingScreen />}
-    {!trainingCompleted ? <Toasts /> : (
+    {(trainingRequired || (trainingCompleted && trainingOpenSignal.value)) && <TrainingScreen />}
+    {trainingRequired ? <Toasts /> : (
     <div className="training-backdrop" inert={trainingOpenSignal.value}>
     <BrowserRouter>
       <RouteTracker />

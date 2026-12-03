@@ -43,6 +43,7 @@ Paths are relative to ChatUiT.Client/src. Server texts that already carry a code
 | E1013 | One or more group ids are not valid object ids. | Legacy `invalid_group_ids` | services/apiService.ts |
 | E1014 | One or more of the selected knowledge sources do not exist. | Legacy `unknown_knowledge_sources` | services/apiService.ts |
 | E1015 | The course has a new version. Reload the course and take the test again. | Legacy `course_version_changed` with no message | services/apiService.ts |
+| E1016 | The mandatory training must be completed first. | A change request made before the training status said the training is passed | services/apiService.ts |
 | E1020 | Could not connect to the server because you are not signed in. | No access token for the SignalR hub | services/signalrService.ts |
 | E1021 | Could not open the live connection to the server. | SignalR start failed or disconnected | services/signalrService.ts, contexts/AuthContext.tsx |
 | E1022 | Sign-in failed. | Teams sign-in error on the start screen | contexts/AuthContext.tsx |

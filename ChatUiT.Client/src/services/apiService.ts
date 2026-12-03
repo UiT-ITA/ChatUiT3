@@ -4,6 +4,7 @@ import type { NotifyLevel } from "../types/notification";
 import { telemetryHeaders, trackError } from "./telemetryService";
 import i18n from "i18next";
 import { CodedError, ErrorCode, formatError } from "../errors/errorCodes";
+import { isTrainingPassedOnceKnown, whenTrainingPassed } from "./trainingGate";
 
 // const API_BASE_URL = "https://localhost:7254";
 const API_BASE_URL = "";
@@ -23,6 +24,12 @@ export class ApiError extends Error {
     this.name = "ApiError";
   }
 }
+
+/** The endpoints the server serves before the mandatory training is passed. Other requests go through the training gate. */
+const WITHOUT_TRAINING = ["/api/users/me/training", "/api/app-settings"];
+
+/** How long a request without a token waits for a started sign-in redirect to leave the page before it fails. */
+const REDIRECT_WAIT_MS = 10_000;
 
 /** The header that carries the reference of the request. */
 const REF_HEADER = "X-ChatUiT-Ref";
@@ -60,6 +67,15 @@ async function send(
   options: RequestInit,
   accept: string
 ): Promise<Response> {
+  // Reads wait until the training is passed. Changes wait for the training status, and fail without a passed training.
+  if (!WITHOUT_TRAINING.some(path => endpoint.startsWith(path))) {
+    if ((options.method ?? "GET").toUpperCase() === "GET") {
+      await whenTrainingPassed();
+    } else if (!(await isTrainingPassedOnceKnown())) {
+      throw new CodedError(ErrorCode.TrainingRequired, i18n.t("errors.trainingRequired"));
+    }
+  }
+
   const token = await authService.getAccessToken();
 
   const headers = new Headers(options.headers);
@@ -75,6 +91,13 @@ async function send(
     headers.set("Authorization", `Bearer ${token}`);
   } else if (!authService.isAuthenticated()) {
     throw new CodedError(ErrorCode.NotSignedIn, i18n.t("errors.notSignedIn"));
+  } else {
+    // No token for a signed-in account: a sign-in redirect has started. The request waits for the page to leave,
+    // and fails with a toast if the page is still here after REDIRECT_WAIT_MS.
+    await new Promise(resolve => setTimeout(resolve, REDIRECT_WAIT_MS));
+    const notSignedIn = new CodedError(ErrorCode.NotSignedIn, i18n.t("errors.notSignedIn"));
+    addNotification({ level: "Warning", message: notSignedIn.displayMessage });
+    throw notSignedIn;
   }
 
   let response: Response;

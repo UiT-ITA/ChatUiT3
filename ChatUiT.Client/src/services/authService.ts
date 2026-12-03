@@ -1,6 +1,6 @@
-import { AccountInfo, AuthenticationResult, InteractionRequiredAuthError, BrowserAuthError, BrowserAuthErrorCodes } from "@azure/msal-browser";
+import { AccountInfo, AuthError, AuthenticationResult, InteractionRequiredAuthError, BrowserAuthError, BrowserAuthErrorCodes, CacheLookupPolicy, ClientAuthErrorCodes } from "@azure/msal-browser";
 import { getMsal } from "../msalInstance";
-import { loginRequest, apiRequest, silentRedirectUri } from "../authConfig";
+import { loginRequest, apiRequest } from "../authConfig";
 import { trackError } from "./telemetryService";
 
 // BrowserAuthError codes that mean silent renewal cannot succeed and
@@ -12,11 +12,22 @@ const SILENT_RENEWAL_FAILURE_CODES: string[] = [
   BrowserAuthErrorCodes.hashEmptyError,
 ];
 
+// Refresh token errors that mean the refresh token was rejected or must be replaced:
+// invalid_grant from the server (for example a revoked session), and MSAL's own
+// token_refresh_required. Interactive authentication is required instead.
+const REFRESH_TOKEN_FAILURE_CODES: string[] = [
+  "invalid_grant",
+  ClientAuthErrorCodes.tokenRefreshRequired,
+];
+
 const REDIRECT_GUARD_KEY = "auth.redirectInitiatedAt";
 const REDIRECT_GUARD_WINDOW_MS = 30_000;
 
 function needsInteraction(error: unknown): boolean {
   if (error instanceof InteractionRequiredAuthError) {
+    return true;
+  }
+  if (error instanceof AuthError && REFRESH_TOKEN_FAILURE_CODES.includes(error.errorCode)) {
     return true;
   }
   return error instanceof BrowserAuthError &&
@@ -90,8 +101,8 @@ class RedirectSignIn implements SignIn {
       const response = await msal.acquireTokenSilent({
         ...apiRequest,
         account: account,
-        // Renew in an iframe that loads a blank page instead of the SPA.
-        redirectUri: silentRedirectUri,
+        // Cached token or refresh token only. Without them the user is redirected to login, with no hidden iframe attempt first.
+        cacheLookupPolicy: CacheLookupPolicy.AccessTokenAndRefreshToken,
       });
       return response.accessToken;
     } catch (error) {

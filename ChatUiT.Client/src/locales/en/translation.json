@@ -1248,6 +1248,7 @@
     "invalidGroupIds": "One or more group ids are not valid object ids.",
     "unknownKnowledgeSources": "One or more of the selected knowledge sources do not exist.",
     "courseVersionChanged": "The course has a new version. Reload the course and take the test again.",
+    "trainingRequired": "The mandatory training must be completed first.",
     "realtimeNoToken": "Could not connect to the server because you are not signed in.",
     "realtimeConnectionFailed": "Could not open the live connection to the server.",
     "signInFailed": "Sign-in failed.",
