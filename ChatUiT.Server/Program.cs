@@ -163,7 +163,6 @@ builder.Services.AddSingleton<IImageApi, OpenAiImagesApi>();
 builder.Services.AddSingleton<IImageApi, MaiImagesApi>();
 builder.Services.AddSingleton<IImageApiRegistry, ImageApiRegistry>();
 builder.Services.AddHttpClient(ImageApiHttp.ClientName, client => client.Timeout = Timeout.InfiniteTimeSpan);
-builder.Services.AddSingleton<IMediaGenerationStore, InMemoryMediaGenerationStore>();
 builder.Services.AddSingleton<MediaGenerationService>();
 builder.Services.AddSingleton<ImagePromptRefiner>();
 builder.Services.AddSingleton<AiConversationRunner>();

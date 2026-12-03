@@ -1,7 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { cancelGeneration, visibleOutputs, type MediaGenerationState } from '../../services/mediaGenerationService';
+import { cancelGeneration, deleteGeneration, visibleOutputs, type MediaGenerationState } from '../../services/mediaGenerationService';
 import Button from '../common/Button';
+import IconButton from '../common/IconButton';
 import Card from '../common/Card';
 import Stack from '../common/Stack';
 import Placeholder from '../common/Placeholder';
@@ -27,10 +28,12 @@ const GenerationCard: React.FC<{ generation: MediaGenerationState }> = ({ genera
           {generation.modelName} · {new Date(generation.createdAt).toLocaleTimeString()} · {t(`generate.status.${generation.status}`)}
           {generation.outputTokens !== null && <> · {t('generate.tokens', { input: generation.inputTokens ?? 0, output: generation.outputTokens })}</>}
         </Text>
-        {running && (
+        {running ? (
           <Button size="small" variant="secondary" startIcon="stop" onClick={() => void cancelGeneration(generation.id)}>
             {t('generate.cancel')}
           </Button>
+        ) : (
+          <IconButton icon="trash" label={t('generate.remove')} size="small" onClick={() => void deleteGeneration(generation.id).catch(() => {})} />
         )}
       </Stack>
 

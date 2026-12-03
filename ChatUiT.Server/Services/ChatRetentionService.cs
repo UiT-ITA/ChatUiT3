@@ -1,11 +1,13 @@
 using ChatUiT.Server.Models;
+using ChatUiT.Server.Services.MediaGenerations;
 using ChatUiT.Server.Telemetry;
 
 namespace ChatUiT.Server.Services;
 
 /// <summary>
 /// Once an hour, deletes the chats of every user who has switched on automatic deletion, when
-/// the chat is not a favourite and was last updated longer ago than the user's period.
+/// the chat is not a favourite and was last updated longer ago than the user's period. Deletes
+/// the user's generations last updated longer ago than the period as well.
 /// </summary>
 public sealed class ChatRetentionService : BackgroundService
 {
@@ -13,12 +15,14 @@ public sealed class ChatRetentionService : BackgroundService
 
     private readonly IDatabaseService _databaseService;
     private readonly IChatService _chatService;
+    private readonly MediaGenerationService _mediaGenerations;
     private readonly AppTelemetry _telemetry;
 
-    public ChatRetentionService(IDatabaseService databaseService, IChatService chatService, AppTelemetry telemetry)
+    public ChatRetentionService(IDatabaseService databaseService, IChatService chatService, MediaGenerationService mediaGenerations, AppTelemetry telemetry)
     {
         _databaseService = databaseService;
         _chatService = chatService;
+        _mediaGenerations = mediaGenerations;
         _telemetry = telemetry;
     }
 
@@ -39,7 +43,7 @@ public sealed class ChatRetentionService : BackgroundService
         while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
-    /// <summary>Deletes the old chats of every user who has switched on automatic deletion.</summary>
+    /// <summary>Deletes the old chats and generations of every user who has switched on automatic deletion.</summary>
     public async Task DeleteOldChatsAsync(CancellationToken cancellationToken)
     {
         foreach (var (userId, retention) in await _databaseService.GetUsersWithChatRetentionAsync())
@@ -53,10 +57,12 @@ public sealed class ChatRetentionService : BackgroundService
 
             try
             {
-                var deleted = await _chatService.DeleteChatsNotUpdatedSinceAsync(userId, DateTime.UtcNow - period.Value);
-                if (deleted > 0)
+                var cutoff = DateTime.UtcNow - period.Value;
+                var deleted = await _chatService.DeleteChatsNotUpdatedSinceAsync(userId, cutoff);
+                var deletedGenerations = await _mediaGenerations.DeleteNotUpdatedSinceAsync(userId, cutoff);
+                if (deleted > 0 || deletedGenerations > 0)
                 {
-                    _telemetry.ChatsAutoDeleted(deleted, retention.Period);
+                    _telemetry.ChatsAutoDeleted(deleted, deletedGenerations, retention.Period);
                 }
             }
             catch (Exception ex)

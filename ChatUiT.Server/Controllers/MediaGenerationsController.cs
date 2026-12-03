@@ -7,6 +7,7 @@ using ChatUiT.Server.Models;
 using ChatUiT.Server.Services;
 using ChatUiT.Server.Services.AiProviders;
 using ChatUiT.Server.Services.AiProviders.Images;
+using ChatUiT.Server.Services.Files;
 using ChatUiT.Server.Services.MediaGenerations;
 
 namespace ChatUiT.Server.Controllers;
@@ -28,7 +29,8 @@ public class MediaGenerationsController : ControllerBase
 
     private readonly MediaGenerationService _generations;
     private readonly ImagePromptRefiner _promptRefiner;
-    private readonly IMediaGenerationStore _store;
+    private readonly IDatabaseService _database;
+    private readonly FileService _fileService;
     private readonly IModelService _modelService;
     private readonly IAiProviderRegistry _providers;
     private readonly UserService _userService;
@@ -36,14 +38,16 @@ public class MediaGenerationsController : ControllerBase
     public MediaGenerationsController(
         MediaGenerationService generations,
         ImagePromptRefiner promptRefiner,
-        IMediaGenerationStore store,
+        IDatabaseService database,
+        FileService fileService,
         IModelService modelService,
         IAiProviderRegistry providers,
         UserService userService)
     {
         _generations = generations;
         _promptRefiner = promptRefiner;
-        _store = store;
+        _database = database;
+        _fileService = fileService;
         _modelService = modelService;
         _providers = providers;
         _userService = userService;
@@ -67,23 +71,53 @@ public class MediaGenerationsController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<List<MediaGenerationDto>> GetGenerations()
+    public async Task<ActionResult<List<MediaGenerationDto>>> GetGenerations()
     {
-        return Ok(_store.List(_userService.GetCurrentUserId(User)).Select(MediaGenerationDto.From).ToList());
+        var generations = await _generations.GetGenerationsAsync(_userService.GetCurrentUserId(User));
+        return Ok(generations.Select(MediaGenerationDto.From).ToList());
     }
 
     [HttpGet("{id}")]
-    public ActionResult<MediaGenerationDto> GetGeneration(string id)
+    public async Task<ActionResult<MediaGenerationDto>> GetGeneration(string id)
     {
-        var generation = _store.Get(_userService.GetCurrentUserId(User), id);
-        return generation == null ? NotFound() : Ok(MediaGenerationDto.From(generation));
+        var generation = await _generations.GetGenerationAsync(_userService.GetCurrentUserId(User), id);
+        return generation == null ? ApiErrors.NotFound(ErrorCodes.MediaGenerationNotFound) : Ok(MediaGenerationDto.From(generation));
     }
 
+    /// <summary>An output, from memory while the run's events are kept, and else from the stored files.</summary>
     [HttpGet("{id}/outputs/{outputId}")]
-    public IActionResult GetOutput(string id, string outputId)
+    public async Task<IActionResult> GetOutput(string id, string outputId, CancellationToken cancellationToken)
     {
-        var output = _store.Get(_userService.GetCurrentUserId(User), id)?.FindOutput(outputId);
-        return output == null ? NotFound() : File(output.Content, output.MediaType);
+        var userId = _userService.GetCurrentUserId(User);
+        if (_generations.FindRunningOutput(userId, id, outputId) is { } output)
+        {
+            return File(output.Content, output.MediaType);
+        }
+
+        try
+        {
+            var file = await _fileService.OpenGenerationFileAsync(userId, id, outputId);
+            return file == null
+                ? ApiErrors.NotFound(ErrorCodes.MediaOutputNotFound)
+                : await FileTransfer.WriteAsync(Response, file, download: false, cancellationToken);
+        }
+        catch (FileRequestException ex)
+        {
+            return FileTransfer.Error(ex);
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteGeneration(string id)
+    {
+        var userId = _userService.GetCurrentUserId(User);
+        if (await _database.GetMediaGenerationAsync(userId, id) == null)
+        {
+            return ApiErrors.NotFound(ErrorCodes.MediaGenerationNotFound);
+        }
+
+        await _generations.DeleteAsync(userId, id);
+        return NoContent();
     }
 
     /// <summary>Rewrites a prompt for an image model with the default language model.</summary>
@@ -206,7 +240,7 @@ public class MediaGenerationsController : ControllerBase
             return ApiErrors.BadRequest(problems);
         }
 
-        var generation = _generations.StartImageGeneration(
+        var generation = await _generations.StartImageGenerationAsync(
             _userService.GetCurrentUserId(User),
             new ImageRequest { Model = model, Endpoint = endpoint, Parameters = parameters });
 

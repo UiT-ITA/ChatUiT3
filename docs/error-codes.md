@@ -290,6 +290,8 @@ Paths are relative to ChatUiT.Server. Where a site has its own detailed text (fo
 | E5003 | The image service is busy. Try again in a minute. | Image service returned 429 | Services/AiProviders/Images/ImageApiHttp.cs |
 | E5004 | The image service rejected the request. | Image service returned another 4xx | Services/AiProviders/Images/ImageApiHttp.cs |
 | E5005 | The image service failed. | Image service returned 5xx, or a stream error with no status | Services/AiProviders/Images/ImageApiHttp.cs |
+| E5006 | The images could not be saved. | Storing the finished images or the outcome threw | Services/MediaGenerations/MediaGenerationService.cs |
+| E5007 | The generation stopped before it finished. | A generation was still running after its deadline with no active run. Shown without a ref, since it is found on a later read | Services/MediaGenerations/MediaGenerationService.cs |
 | E5010 | A prompt is required. | Empty prompt | Controllers/MediaGenerationsController.cs, Services/AiProviders/Images/ImageParameterValidator.cs |
 | E5011 | The image model does not exist or is not available to you. | Unknown or forbidden image model | Controllers/MediaGenerationsController.cs |
 | E5012 | No default model is set up to refine prompts. | No usable default model | Services/MediaGenerations/ImagePromptRefiner.cs |
@@ -301,6 +303,8 @@ Paths are relative to ChatUiT.Server. Where a site has its own detailed text (fo
 | E5018 | The request is not valid JSON. | The `request` form field did not parse | Controllers/MediaGenerationsController.cs |
 | E5019 | The request is empty. | `request` is null | Controllers/MediaGenerationsController.cs |
 | E5020 | The file is not a PNG, JPEG or WebP image. | Input image, mask or markup has the wrong format | Controllers/MediaGenerationsController.cs |
+| E5021 | The generation does not exist. | Unknown generation, or one of another user | Controllers/MediaGenerationsController.cs |
+| E5022 | The image does not exist. | The generation has no such output | Controllers/MediaGenerationsController.cs |
 | E5030 | The prompt is longer than the model accepts. | Over MaxPromptCharacters | Services/AiProviders/Images/ImageParameterValidator.cs |
 | E5031 | A mask or markup needs an input image. | Overlay without input | ImageParameterValidator.cs |
 | E5032 | The model cannot edit images. | Edit on a non-editing model | ImageParameterValidator.cs |

@@ -53,6 +53,17 @@ public interface IDatabaseService
     Task<List<ChatFile>> DeleteMessageAsync(string userId, string chatId, string messageId);
     Task SetMessageTokenCountsAsync(string userId, string chatId, string messageId, IReadOnlyDictionary<string, int> tokenCounts, IReadOnlyDictionary<string, int> fileTokenCounts);
 
+    // Media generation management
+    Task AddMediaGenerationAsync(MediaGeneration generation);
+    /// <summary>Writes the generation's outcome and files. False when the generation no longer exists.</summary>
+    Task<bool> UpdateMediaGenerationAsync(MediaGeneration generation);
+    /// <summary>The generation with its files, without the files' content.</summary>
+    Task<MediaGeneration?> GetMediaGenerationAsync(string userId, string generationId);
+    /// <summary>The user's generations, newest first.</summary>
+    Task<List<MediaGeneration>> GetMediaGenerationsAsync(string userId);
+    /// <summary>Deletes the generation in the database. Its blobs are not deleted.</summary>
+    Task DeleteMediaGenerationAsync(string userId, string generationId);
+
     // App settings
     Task<AppSettings> GetAppSettingsAsync();
     Task UpdateAppSettingsAsync(AppSettings settings);

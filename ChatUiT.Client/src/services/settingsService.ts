@@ -2,6 +2,7 @@ import { AppSettings, DEFAULT_SETTINGS } from '../types/settingsModels';
 import { initializeI18n } from '../i18n';
 import { trackError } from './telemetryService';
 import { deleteAllChats, exportChats } from './chatService';
+import { clearGenerations } from './mediaGenerationService';
 
 const SETTINGS_STORAGE_KEY = 'chatuit-settings';
 
@@ -76,7 +77,8 @@ export class SettingsService {
     return exportChats(format);
   }
 
-  static deleteAllData(): Promise<void> {
-    return deleteAllChats();
+  static async deleteAllData(): Promise<void> {
+    await deleteAllChats();
+    clearGenerations();
   }
 }

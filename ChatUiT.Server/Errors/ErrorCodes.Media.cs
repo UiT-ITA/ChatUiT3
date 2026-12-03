@@ -10,6 +10,8 @@ public static partial class ErrorCodes
     public static readonly ErrorCode ImageServiceBusy = new("E5003", "The image service is busy. Try again in a minute.");
     public static readonly ErrorCode ImageServiceRejected = new("E5004", "The image service rejected the request.");
     public static readonly ErrorCode ImageServiceFailed = new("E5005", "The image service failed.");
+    public static readonly ErrorCode ImageGenerationNotSaved = new("E5006", "The images could not be saved.");
+    public static readonly ErrorCode ImageGenerationStale = new("E5007", "The generation stopped before it finished.");
 
     // Image generation requests
     public static readonly ErrorCode ImagePromptRequired = new("E5010", "A prompt is required.");
@@ -23,6 +25,8 @@ public static partial class ErrorCodes
     public static readonly ErrorCode ImageRequestNotJson = new("E5018", "The request is not valid JSON.");
     public static readonly ErrorCode ImageRequestEmpty = new("E5019", "The request is empty.");
     public static readonly ErrorCode NotAnImage = new("E5020", "The file is not a PNG, JPEG or WebP image.");
+    public static readonly ErrorCode MediaGenerationNotFound = new("E5021", "The generation does not exist.");
+    public static readonly ErrorCode MediaOutputNotFound = new("E5022", "The image does not exist.");
 
     // Image parameters the model does not support
     public static readonly ErrorCode ImagePromptTooLong = new("E5030", "The prompt is longer than the model accepts.");

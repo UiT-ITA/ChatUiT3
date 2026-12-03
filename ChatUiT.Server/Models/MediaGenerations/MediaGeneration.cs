@@ -25,7 +25,7 @@ public sealed class MediaGeneration
     private readonly object _lock = new();
     private readonly List<MediaOutput> _outputs = new();
 
-    public string Id { get; } = Guid.NewGuid().ToString();
+    public string Id { get; private init; } = Guid.NewGuid().ToString();
     public required string UserId { get; init; }
 
     /// <summary>The type of the model that runs it.</summary>
@@ -35,13 +35,52 @@ public sealed class MediaGeneration
     public required string ModelId { get; init; }
     public required string ModelName { get; init; }
     public required string Prompt { get; init; }
-    public DateTime CreatedAt { get; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; private init; } = DateTime.UtcNow;
+
+    /// <summary>When the run is cancelled if it has not finished.</summary>
+    public required DateTime Deadline { get; init; }
 
     public MediaGenerationStatus Status { get; private set; } = MediaGenerationStatus.Running;
     public string? Error { get; private set; }
     public DateTime? FinishedAt { get; private set; }
     public int? InputTokens { get; private set; }
     public int? OutputTokens { get; private set; }
+
+    /// <summary>The stored files of the finished outputs, in output order.</summary>
+    public IReadOnlyList<ChatFile> Files { get; private set; } = [];
+
+    /// <summary>A generation as it was stored.</summary>
+    public static MediaGeneration Restore(
+        string id,
+        string userId,
+        ModelType type,
+        string modelId,
+        string modelName,
+        string prompt,
+        DateTime createdAt,
+        DateTime deadline,
+        MediaGenerationStatus status,
+        string? error,
+        DateTime? finishedAt,
+        int? inputTokens,
+        int? outputTokens,
+        IReadOnlyList<ChatFile> files) => new()
+    {
+        Id = id,
+        UserId = userId,
+        Type = type,
+        ModelId = modelId,
+        ModelName = modelName,
+        Prompt = prompt,
+        CreatedAt = createdAt,
+        Deadline = deadline,
+        Status = status,
+        Error = error,
+        FinishedAt = finishedAt,
+        InputTokens = inputTokens,
+        OutputTokens = outputTokens,
+        Files = files
+    };
 
     public IReadOnlyList<MediaOutput> Outputs
     {
@@ -90,6 +129,15 @@ public sealed class MediaGeneration
         }
     }
 
+    /// <summary>Sets the stored files of the finished outputs.</summary>
+    public void SetFiles(IReadOnlyList<ChatFile> files)
+    {
+        lock (_lock)
+        {
+            Files = files;
+        }
+    }
+
     /// <summary>Ends the run. A failed run keeps none of its partial outputs.</summary>
     public void Finish(MediaGenerationStatus status, string? error = null)
     {
@@ -112,7 +160,7 @@ public sealed class MediaGeneration
 /// </summary>
 public sealed class MediaOutput
 {
-    public string Id { get; } = Guid.NewGuid().ToString();
+    public string Id { get; private init; } = Guid.NewGuid().ToString();
     public required int Index { get; init; }
     public int? PartialIndex { get; init; }
     public required string MediaType { get; init; }

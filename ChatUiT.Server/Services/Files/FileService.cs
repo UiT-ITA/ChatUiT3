@@ -87,6 +87,14 @@ public sealed class FileService
     public Task<AssistantFile> StoreAssistantFileAsync(string assistantId, string fileName, string? contentType, Stream content, CancellationToken cancellationToken)
         => StoreAsync(new AssistantFile(), assistantId, fileName, contentType, content, key: null, cancellationToken);
 
+    /// <summary>
+    /// Stores and converts a finished output of a generation, with the output's id as the file id.
+    /// The returned file has its content loaded and is not added to the generation.
+    /// </summary>
+    /// <exception cref="FileRequestException">The file is refused or cannot be converted.</exception>
+    public Task<ChatFile> StoreGenerationFileAsync(string generationId, string fileId, string fileName, string? contentType, Stream content, CancellationToken cancellationToken)
+        => StoreAsync(new ChatFile { Id = fileId }, generationId, fileName, contentType, content, key: null, cancellationToken);
+
     /// <summary>A file on a message of the chat with its content. Null when the chat has no such file.</summary>
     public async Task<ChatFile?> GetChatFileAsync(string userId, string chatId, string fileId)
     {
@@ -213,6 +221,14 @@ public sealed class FileService
     {
         var file = await _database.GetAssistantFileAsync(assistantId, fileId);
         return file == null ? null : await OpenOriginalAsync(assistantId, file, key: null);
+    }
+
+    /// <summary>The original of a generation's file. Null when the user has no such generation or the generation no such file.</summary>
+    /// <exception cref="FileRequestException">The file has no original.</exception>
+    public async Task<FileDownload?> OpenGenerationFileAsync(string userId, string generationId, string fileId)
+    {
+        var file = (await _database.GetMediaGenerationAsync(userId, generationId))?.Files.FirstOrDefault(f => f.Id == fileId);
+        return file == null ? null : await OpenOriginalAsync(generationId, file, key: null);
     }
 
     private async Task LoadContentAsync(string ownerId, IReadOnlyList<ChatFile> files, byte[]? key)
