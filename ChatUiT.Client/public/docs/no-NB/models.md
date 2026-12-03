@@ -12,7 +12,7 @@ Tre ikoner i velgeren og på assistentsiden forteller hva en modell kan:
 
 Hver modell har også et **kontekstvindu**, mengden tekst den kan holde på samtidig, og en **kunnskapsgrense**, datoen den ikke vet noe etter med mindre du forteller det. Begge vises i modellisten når du lager en assistent.
 
-![Replace with screenshot featuring the model dropdown with capability icons, context size and knowledge cutoff](placeholder)
+![Modellmenyen med ikoner for egenskaper, kontekststørrelse og kunnskapsgrense](/docs/no-NB/images/model-dropdown.png)
 
 ## Resonneringsinnsats
 
@@ -34,4 +34,4 @@ Verktøy lar modellen hente informasjon underveis i svaret. En assistent har bar
 
 Når modellen bruker et verktøy, teller aktivitetslinjen under svaret kallet. Utvid den for å se navnet på verktøyet, hva modellen ba om, og hva som kom tilbake.
 
-![Replace with screenshot featuring an expanded tool call showing the fetched URL and the result](placeholder)
+![Et utvidet verktøykall som viser den hentede adressen og resultatet](/docs/no-NB/images/tool-call.png)

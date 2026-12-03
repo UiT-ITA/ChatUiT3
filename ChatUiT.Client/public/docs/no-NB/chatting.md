@@ -1,6 +1,6 @@
 ## Meldingsfeltet
 
-![Replace with screenshot featuring the composer with the assistant button, the paperclip, the character counter and the send button](placeholder)
+![Meldingsfeltet med assistentknappen, bindersen, telleren og sendeknappen](/docs/no-NB/images/composer.png)
 
 - `Enter` sender. `Shift + Enter` gir ny linje.
 - Bindersen legger ved filer. Se [Arbeide med filer](/help/files).
@@ -21,7 +21,7 @@ Svarene formateres mens de kommer:
 
 Lenker i et svar åpnes i ny fane.
 
-![Replace with screenshot featuring an answer with a table, a code block and a rendered diagram](placeholder)
+![Et svar med en tabell, en kodeblokk og et tegnet diagram](/docs/no-NB/images/answer-formatting.png)
 
 ## Aktivitetslinjen
 
@@ -33,7 +33,7 @@ Klikk på linjen for å utvide den. Du ser modellen, resonneringsnivået, modell
 >
 > Når et svar overrasker deg, åpne aktivitetslinjen først. Tenketeksten viser som regel hvilken antakelse modellen gjorde.
 
-![Replace with screenshot featuring an expanded activity panel with thinking text and a tool call](placeholder)
+![Et utvidet aktivitetspanel med tenketekst og verktøykall](/docs/no-NB/images/activity-panel.png)
 
 ## Handlinger på meldinger
 

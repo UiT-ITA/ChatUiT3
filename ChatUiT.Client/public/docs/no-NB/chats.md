@@ -4,7 +4,7 @@ Listekolonnen viser alle samtalene dine, nyeste først, gruppert etter når de s
 
 Nye samtaler får navn fra den første meldingen din. Skriv i søkefeltet over listen for å filtrere på navn.
 
-![Replace with screenshot featuring the chat list with groups and the search box](placeholder)
+![Samtalelisten med grupper og søkefeltet](/docs/no-NB/images/chat-list.png)
 
 ## Favoritt, nytt navn, slett
 
@@ -22,7 +22,7 @@ Hold pekeren over en samtale og klikk de tre prikkene.
 
 På brede skjermer åpner knappen øverst til høyre i en samtale et panel med detaljer om den åpne samtalen.
 
-![Replace with screenshot featuring the conversation panel with files, the context meter and the composition bar](placeholder)
+![Samtaleoversikten med filer, kontekstmåleren og stolpen som viser hva som fyller vinduet](/docs/no-NB/images/conversation-panel.png)
 
 **Filer i samtalen** lister alt du har lagt ved i denne samtalen.
 

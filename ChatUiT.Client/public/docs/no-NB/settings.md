@@ -2,11 +2,11 @@
 
 > [!NOTE]
 >
-> Innstillingene lagres i denne nettleseren, så de følger ikke med til en annen datamaskin.
+> Navn, Yrkesrolle, Svarpreferanser, Lagringsperiode for samtaler og Slett gamle samtaler automatisk lagres på kontoen din og følger med til en annen datamaskin. De andre innstillingene lagres i denne nettleseren.
 
 ## Utseende
 
-![Replace with screenshot featuring the Appearance tab with theme and colour mode cards](placeholder)
+![Utseende-fanen med kort for tema og fargemodus](/docs/no-NB/images/settings-appearance.png)
 
 - **Tema**: Blå, i UiT sine farger, eller Grå.
 - **Fargemodus**: Lys, Mørk eller Følg systemet. Sol- og måneknappen i ikonlinjen bytter direkte mellom lys og mørk.
@@ -17,14 +17,8 @@
 
 - **Navn**: det velkomstskjermen hilser deg med. La feltet stå tomt for å bruke navnet fra UiT-kontoen.
 
-> [!NOT_IMPLEMENTED]
-
-Resten av fanen forteller hver assistent litt om deg, så du ikke må gjenta det i hver samtale:
-
-- **Yrkesrolle**, så svarene passer fagfeltet og nivået ditt.
-- **Svarstil**: Kreativ, Balansert eller Presis.
-- **Svarlengde**: Kort, Middels eller Lang.
-- **Egendefinerte instruksjoner**: alt annet assistenten skal huske på, for eksempel hvilket språk du vil ha svar på.
+- **Yrkesrolle**: stillingen din, for eksempel lærer eller student. En assistent med **Ta med grunnleggende info om deg** avkrysset får navnet, yrkesrollen og e-postadressen din.
+- **Svarpreferanser**: hvordan du vil ha svarene, for eksempel korte og konsise eller på et bestemt språk. En assistent med **Ta med dine svarpreferanser** avkrysset får denne teksten.
 
 ## Datakontroll
 

@@ -2,7 +2,7 @@
 
 Klikk bindersen i meldingsfeltet og velg én eller flere filer. De vises som miniatyrer over feltet. Klikk krysset på en miniatyr for å fjerne den. Skriv så spørsmålet og send som vanlig. I en sendt melding kan du klikke en fil for å se originalen. Word-, PowerPoint- og Excel-filer lastes ned.
 
-![Replace with screenshot featuring the composer with a PDF and an image attached](placeholder)
+![Meldingsfeltet med en PDF og et bilde lagt ved](/docs/no-NB/images/composer-attachments.png)
 
 Du kan også dra filer fra datamaskinen inn i samtalen, eller lime inn et bilde eller en fil med `Ctrl + V` (`Cmd + V` på Mac).
 

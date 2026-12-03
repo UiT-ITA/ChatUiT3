@@ -4,7 +4,7 @@ En assistent er en samtale du har satt opp på forhånd: en modell, instruksjone
 
 Klikk assistentknappen til venstre for meldingsfeltet. Velgeren har et søkefelt, en kategorilinje (alle, favoritter, system, mine, delt med meg) og et filter for egenskaper: syn, verktøy og resonnering. Merk en assistent med stjerne for å ha den under Favoritter.
 
-![Replace with screenshot featuring the assistant picker open above the composer](placeholder)
+![Assistentvelgeren åpen over meldingsfeltet](/docs/no-NB/images/assistant-picker.png)
 
 > [!NOTE]
 >
@@ -22,7 +22,7 @@ Klikk en for å se detaljene, eller **Ny assistent** for å lage en.
 
 ## Lag en assistent
 
-![Replace with screenshot featuring the assistant form with model, instructions and knowledge sections](placeholder)
+![Assistentskjemaet med modell, instruks og kunnskap](/docs/no-NB/images/assistant-form.png)
 
 | Felt | Hva det gjør |
 |---|---|
@@ -33,9 +33,13 @@ Klikk en for å se detaljene, eller **Ny assistent** for å lage en.
 | Verktøy | Hvilke verktøy assistenten får kalle, hvis modellen støtter verktøy. |
 | Resonneringsinnsats | Hvor lenge modellen får tenke før den svarer: Rask, Normal eller Ekstra. Vises bare for resonnerende modeller. |
 
-> [!NOT_IMPLEMENTED]
+Under Instruks har **Valg** fem avkrysningsbokser som legger til standardinstruksjoner etter dine egne. Kryss av i stedet for å skrive de delene selv:
 
-Under Instruks er det tre avkrysningsbokser som legger til standardinstruksjoner: **Svar i markdown**, **Ta med grunnleggende info om deg** og **Vis likninger**. Kryss av i stedet for å skrive de delene selv.
+- **Formater tekst**: svarene formateres med overskrifter, lister, tabeller og kodeblokker.
+- **Vis likninger**: matematikk skrives slik at appen viser den som formler.
+- **Vis HTML-visualiseringer**: modellen kan svare med et diagram, en figur eller et lite verktøy som appen viser som en levende side.
+- **Ta med grunnleggende info om deg**: navnet, yrkesrollen og e-postadressen til den som skriver.
+- **Ta med dine svarpreferanser**: svarpreferansene til den som skriver.
 
 ### Kunnskapsfiler
 

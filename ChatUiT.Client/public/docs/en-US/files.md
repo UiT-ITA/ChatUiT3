@@ -2,7 +2,7 @@
 
 Click the paperclip in the message box and pick one or more files. They appear as thumbnails above the box. Click the cross on a thumbnail to remove it. Then write your question and send as usual. In a sent message, click a file to see the original. Word, PowerPoint and Excel files are downloaded.
 
-![Replace with screenshot featuring the composer with a PDF and an image attached](placeholder)
+![The composer with a PDF and an image attached](/docs/en-US/images/composer-attachments.png)
 
 You can also drag files from your computer onto the chat, or paste an image or a file with `Ctrl + V` (`Cmd + V` on Mac).
 

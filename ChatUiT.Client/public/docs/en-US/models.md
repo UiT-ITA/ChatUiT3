@@ -12,7 +12,7 @@ Three icons in the picker and on the Assistants page tell you what a model can d
 
 Each model also has a **context window**, the amount of text it can hold at once, and a **knowledge cutoff**, the date after which it knows nothing unless you tell it. Both are shown in the model list when you create an assistant.
 
-![Replace with screenshot featuring the model dropdown with capability icons, context size and knowledge cutoff](placeholder)
+![The model dropdown with capability icons, context size and knowledge cutoff](/docs/en-US/images/model-dropdown.png)
 
 ## Reasoning effort
 
@@ -34,4 +34,4 @@ Tools let the model fetch information during the answer. An assistant only has t
 
 When the model uses a tool, the activity line under the answer counts the call. Expand it to see the tool's name, what the model asked for, and what came back.
 
-![Replace with screenshot featuring an expanded tool call showing the fetched URL and the result](placeholder)
+![An expanded tool call showing the fetched URL and the result](/docs/en-US/images/tool-call.png)

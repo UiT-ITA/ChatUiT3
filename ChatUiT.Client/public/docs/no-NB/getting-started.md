@@ -10,7 +10,7 @@ ChatUiT er UiT sin egen chattetjeneste for AI-modeller. Du skriver, assistenten 
 
 ## Skjermbildet
 
-![Replace with screenshot featuring the full app with the three columns marked: icon rail, list column, main area](placeholder)
+![Hele appen med de tre kolonnene markert: ikonlinjen, listekolonnen og hovedområdet](/docs/no-NB/images/app-layout.png)
 
 Appen har tre kolonner:
 
@@ -28,7 +28,7 @@ På mobil blir ikonlinjen en topplinje, og du bytter mellom listen og innholdet 
 
 Samtalen får navn fra den første meldingen din og dukker opp i listen under **I dag**. Du kan gi den nytt navn senere.
 
-![Replace with screenshot featuring the new chat screen with the greeting, the three tips and the composer](placeholder)
+![Skjermen for ny samtale med hilsenen, de tre tipsene og meldingsfeltet](/docs/no-NB/images/new-chat.png)
 
 ## Velg en assistent
 

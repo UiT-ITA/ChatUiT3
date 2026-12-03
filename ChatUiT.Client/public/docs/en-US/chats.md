@@ -4,7 +4,7 @@ The list column shows all your chats, newest first, grouped by when they last ch
 
 New chats get their name from your first message. Type in the search box above the list to filter by name.
 
-![Replace with screenshot featuring the chat list with groups and the search box](placeholder)
+![The chat list with groups and the search box](/docs/en-US/images/chat-list.png)
 
 ## Favorite, rename, delete
 
@@ -22,7 +22,7 @@ Hover over a chat and click the three dots.
 
 On wide screens, the button at the top right of a chat opens a panel with details about the open conversation.
 
-![Replace with screenshot featuring the conversation panel with files, the context meter and the composition bar](placeholder)
+![The conversation panel with files, the context meter and the composition bar](/docs/en-US/images/conversation-panel.png)
 
 **Files in the conversation** lists everything you have attached in this chat.
 
