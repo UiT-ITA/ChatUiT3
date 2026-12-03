@@ -1055,10 +1055,42 @@ public partial class ChatService : IChatService
         return SendStreamingMessageAsync(userId, chatId, userMessage, assistantId, promptUser, tools, answers: null, SendKind.Existing);
     }
 
-    public Task<(bool Cancelled, bool Undone)> CancelGenerationAsync(string userId, string chatId, string messageId)
+    public async Task<(bool Cancelled, bool Undone)> CancelGenerationAsync(string userId, string chatId, string messageId)
     {
-        var cancelled = _streamingService.TryCancelGeneration(userId, messageId, out var undoesSend);
-        return Task.FromResult((cancelled, cancelled && undoesSend));
+        if (_streamingService.TryCancelGeneration(userId, messageId, out var undoesSend))
+        {
+            return (true, undoesSend);
+        }
+
+        return (await CloseWaitingMessageAsync(userId, chatId, messageId), false);
+    }
+
+    /// <summary>Leaves the calls of a message that waits on the user not answered. False when the message does not wait.</summary>
+    private async Task<bool> CloseWaitingMessageAsync(string userId, string chatId, string messageId)
+    {
+        var messageLock = LockFor(messageId);
+        await messageLock.WaitAsync();
+        try
+        {
+            var chat = await GetChatByIdAsync(userId, chatId);
+            var message = chat?.Messages.FirstOrDefault(m => m.Id == messageId);
+            if (message is not { Role: AiChatRole.Assistant, Status: AiChatStatus.AwaitingUser })
+            {
+                return false;
+            }
+
+            var activity = message.Activity ??= new MessageActivity();
+            AiConversationRunner.LeaveUnanswered(activity, message.Transcript ??= new List<TranscriptItem>());
+            message.Status = AiChatStatus.Success;
+            message.TokenCounts = _tokenCounting.CountMessage(message, await _tokenCounting.GetActiveSchemeIdsAsync()).Total;
+            await _databaseService.UpdateMessageAsync(userId, chatId, message);
+            NotifyChatUpdated(userId, chatId);
+            return true;
+        }
+        finally
+        {
+            messageLock.Release();
+        }
     }
 
     #endregion Message operations

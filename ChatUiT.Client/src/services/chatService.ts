@@ -443,7 +443,8 @@ export async function branchChat(chatId: string, messageId: string): Promise<str
  * Stops a running generation. For a new message the server undoes the whole send (`undone`) —
  * both the assistant message and the user message that triggered it are deleted, and the chat too
  * if it is left empty — so the caller is responsible for putting the text back in the composer. A
- * message that continued after waiting is stopped and keeps what it had.
+ * message that continued after waiting is stopped and keeps what it had, and a message that waits
+ * on the user is closed and keeps what it had: the server no longer waits on its calls.
  *
  * `cancelled` is false when the generation had already finished: leave the chat alone.
  * The client tool calls running for the message are aborted.

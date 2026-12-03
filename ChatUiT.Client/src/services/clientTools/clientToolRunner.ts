@@ -1,3 +1,4 @@
+import { signal, type Signal } from "@preact/signals-react";
 import type { ActivityEntryDto, ChatDto, ToolPreviewDto } from "../../types/chatModels";
 import { respondToToolCall } from "../chatService";
 import { getClientTool } from "./clientToolRegistry";
@@ -5,6 +6,18 @@ import { trackError } from "../telemetryService";
 
 /** The calls running in this tab, by tool call id, with the message they belong to. */
 const inFlight = new Map<string, { messageId: string; controller: AbortController }>();
+
+/** The ids of the messages with calls running in this tab. */
+const runningMessageIds = signal<ReadonlySet<string>>(new Set());
+
+function updateRunningMessageIds(): void {
+  runningMessageIds.value = new Set(Array.from(inFlight.values(), call => call.messageId));
+}
+
+/** The ids of the messages with client tool calls running in this tab. */
+export function getRunningClientToolMessageIds(): Signal<ReadonlySet<string>> {
+  return runningMessageIds;
+}
 
 /** Aborts the running calls of a message, or every running call when no message is given. */
 export function abortClientToolCalls(messageId?: string): void {
@@ -87,6 +100,7 @@ export async function runClientToolCall(chatId: string, messageId: string, entry
 
   const controller = new AbortController();
   inFlight.set(toolCallId, { messageId, controller });
+  updateRunningMessageIds();
   let result: string;
   let isError = false;
 
@@ -118,5 +132,6 @@ export async function runClientToolCall(chatId: string, messageId: string, entry
     console.error(`Failed to deliver client tool result for ${toolCallId}:`, error);
   } finally {
     inFlight.delete(toolCallId);
+    updateRunningMessageIds();
   }
 }

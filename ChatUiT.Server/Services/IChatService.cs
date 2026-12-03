@@ -65,7 +65,9 @@ public interface IChatService
 
     /// <summary>
     /// Stops a running generation. A new message is undone (Undone true); a message that continued
-    /// after waiting keeps what it had. Cancelled is false when no generation was running.
+    /// after waiting keeps what it had. A message that waits on the user is closed: its calls are left
+    /// not answered and it keeps what it had. Cancelled is false when no generation was running and the
+    /// message did not wait.
     /// </summary>
     Task<(bool Cancelled, bool Undone)> CancelGenerationAsync(string userId, string chatId, string messageId);
 
