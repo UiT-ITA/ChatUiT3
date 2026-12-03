@@ -41,9 +41,6 @@ const CALLOUTS: Record<string, { kind: 'tip' | 'note' | 'warning' | 'not-impleme
   '[!NOT_IMPLEMENTED]': { kind: 'not-implemented', icon: 'info' },
 };
 
-/** Image src of a screenshot that is not made yet. Such images are left out. */
-const PLACEHOLDER_IMAGE_SRC = 'placeholder';
-
 /** Inline code that names keys renders as keyboard keys: `Enter`, `Shift + Enter`, `Ctrl + V`. */
 const KEY_NAME = '(Enter|Shift|Ctrl|Cmd|Alt|Esc|Escape|Tab|Space|[A-Z])';
 const KEY_PATTERN = new RegExp(`^${KEY_NAME}(\\s*\\+\\s*${KEY_NAME})*$`);
@@ -157,7 +154,6 @@ const HelpPage = () => {
         return <RichTextLink href={url} target="_blank" rel="noopener noreferrer">{children}</RichTextLink>;
       },
       img({ src, alt }) {
-        if (src === PLACEHOLDER_IMAGE_SRC) return null;
         return <img src={src} alt={alt ?? ''} loading="lazy" />;
       },
       blockquote({ children }) {

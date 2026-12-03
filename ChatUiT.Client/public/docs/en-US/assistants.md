@@ -4,7 +4,7 @@ An assistant is a conversation you have set up in advance: a model, instructions
 
 Click the assistant button to the left of the message box. The picker has a search field, a category rail (all, favorites, system, mine, shared with me) and a filter for capabilities: vision, tools and reasoning. Star an assistant to keep it under Favorites.
 
-![Replace with screenshot featuring the assistant picker open above the composer](placeholder)
+![The assistant picker open above the composer](/docs/en-US/images/assistant-picker.png)
 
 > [!NOTE]
 >
@@ -22,7 +22,7 @@ Click one to see its details, or **New assistant** to create one.
 
 ## Create an assistant
 
-![Replace with screenshot featuring the assistant form with model, instructions and knowledge sections](placeholder)
+![The assistant form with model, instructions and knowledge sections](/docs/en-US/images/assistant-form.png)
 
 | Field | What it does |
 |---|---|
@@ -33,9 +33,13 @@ Click one to see its details, or **New assistant** to create one.
 | Tools | Which tools the assistant may call, if the model supports tools. |
 | Reasoning effort | How long the model may think before answering: Fast, Normal or Extra. Shown only for reasoning models. |
 
-> [!NOT_IMPLEMENTED]
+Under Instructions, **Options** has five checkboxes that add standard instructions after your own. Tick them instead of writing those parts yourself:
 
-Under Instructions there are three checkboxes that add standard instructions: **Render in markdown**, **Include basic info about you** and **Render equations**. Tick them instead of writing those parts yourself.
+- **Format text**: answers are formatted with headings, lists, tables and code blocks.
+- **Render equations**: mathematics is written so the app shows it as formulas.
+- **Render HTML visuals**: the model may answer with a chart, diagram or small tool that the app shows as a live page.
+- **Include basic info about you**: the name, job role and email address of the person chatting.
+- **Include your answer preferences**: the answer preferences of the person chatting.
 
 ### Knowledge files
 

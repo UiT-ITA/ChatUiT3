@@ -10,7 +10,7 @@ Open ChatUiT and sign in with your UiT account. The login runs through Microsoft
 
 ## The screen
 
-![Replace with screenshot featuring the full app with the three columns marked: icon rail, list column, main area](placeholder)
+![The full app with the three columns marked: icon rail, list column, main area](/docs/en-US/images/app-layout.png)
 
 The app has three columns:
 
@@ -28,7 +28,7 @@ On a phone the rail becomes a top bar and you switch between the list and the co
 
 The chat gets a name from your first message and appears in the list under **Today**. You can rename it later.
 
-![Replace with screenshot featuring the new chat screen with the greeting, the three tips and the composer](placeholder)
+![The new chat screen with the greeting, the three tips and the composer](/docs/en-US/images/new-chat.png)
 
 ## Pick an assistant
 
