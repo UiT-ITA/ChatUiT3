@@ -279,6 +279,9 @@ The two loops stay separate:
   intermediate text is discarded.
 - API run (`ResponsesRunner`, `/api/v1/responses`): the client sends the history, items stream back, client
   tools and approvals are handled. The agent's functions are its server tools. Raw models use this loop too.
+  A completed response carries `usage` in the OpenAI format (`input_tokens`, `input_tokens_details.cached_tokens`,
+  `output_tokens`, `total_tokens`), summed over every model turn of the response. `input_tokens` includes the
+  cached input. A failed response has `usage: null`.
 
 Inner functions run through the normal `IToolExecutor`, one at a time, and their progress is forwarded under the
 outer tool call id, which `IStreamingTool` makes possible: a tool that yields `ToolExecutionEvent`s instead of

@@ -59,9 +59,17 @@ public sealed class ResponsesRunner
         // Names, types and counts only: arguments, results and text carry the user's data.
         _logger.LogInformation("Response {ResponseId} on {Model} started: {InputItems} input items, {Resumes} resumed calls",
             writer.Response.Id, target.PublicId, request.History.Count, request.Resumes.Count);
+        var stats = new RunStats();
         try
         {
-            await RunCoreAsync(target, request, context, writer, cancellationToken);
+            await RunCoreAsync(target, request, context, writer, stats, cancellationToken);
+            writer.Response.Usage = new ResponseUsage
+            {
+                InputTokens = stats.InputTokens,
+                InputTokensDetails = new InputTokensDetails { CachedTokens = stats.CachedTokens },
+                OutputTokens = stats.OutputTokens,
+                TotalTokens = stats.InputTokens + stats.OutputTokens
+            };
             writer.Completed();
             _logger.LogInformation("Response {ResponseId} on {Model} completed with output [{Output}]",
                 writer.Response.Id, target.PublicId, string.Join(", ", writer.Response.Output.Select(DescribeItem)));
@@ -90,6 +98,7 @@ public sealed class ResponsesRunner
         MappedRequest request,
         ToolExecutionContext context,
         ResponsesEventWriter writer,
+        RunStats stats,
         CancellationToken cancellationToken)
     {
         var output = new OutputItems(target, writer, _sealer);
@@ -147,7 +156,7 @@ public sealed class ResponsesRunner
             var rounds = request.RoundsSinceUserMessage + round;
             var allowToolCalls = request.MaxRounds is not { } maxRounds || rounds < maxRounds;
 
-            var calls = await StreamTurnAsync(conversation, protocol, target, writer, allowToolCalls, cancellationToken);
+            var calls = await StreamTurnAsync(conversation, protocol, target, writer, stats, allowToolCalls, cancellationToken);
             _logger.LogInformation("Response {ResponseId} round {Round}: model called [{Calls}]",
                 writer.Response.Id, round, string.Join(", ", calls.Select(c => c.FunctionName)));
             if (calls.Count == 0)
@@ -223,6 +232,7 @@ public sealed class ResponsesRunner
         Models.ApiProtocol protocol,
         ApiTarget target,
         ResponsesEventWriter writer,
+        RunStats stats,
         bool allowToolCalls,
         CancellationToken cancellationToken)
     {
@@ -302,6 +312,10 @@ public sealed class ResponsesRunner
 
                 case AiStreamEvent.ToolCall call:
                     calls.Add(call);
+                    break;
+
+                case AiStreamEvent.TurnEnded ended:
+                    stats.Add(ended);
                     break;
             }
         }

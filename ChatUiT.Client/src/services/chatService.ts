@@ -1,7 +1,7 @@
 import { signal, Signal, computed } from "@preact/signals-react";
 import type { ChatDto, ChatFileDto, ChatHeaderDto, ChatMessageDto, ChatStreamChunk, CreateChatDto, MessageActivityDto, ActivityEntryDto, UpdateChatDto, ToolCallResponseDto, ToolCallResponseResultDto, RespondToToolCallDto } from "../types/chatModels";
 import { getClientToolDeclarations } from "./clientTools/clientToolRegistry";
-import { runWaitingClientCalls } from "./clientTools/clientToolRunner";
+import { abortClientToolCalls, runWaitingClientCalls } from "./clientTools/clientToolRunner";
 import apiService, { ApiError } from "./apiService";
 import type { EditMessageDto, PendingAnswerDto, RetryMessageDto, SendMessageDto } from "../types/chatModels";
 import { TERMINAL_TOOL_STATUSES } from "../types/chatModels";
@@ -254,10 +254,18 @@ function purgeChatCaches(chatId: string): void {
   }
 }
 
+/** Aborts the client tool calls running for the messages of a chat. */
+function abortChatClientToolCalls(chatId: string): void {
+  for (const message of chatCache.get(chatId)?.value?.messages ?? []) {
+    abortClientToolCalls(message.id);
+  }
+}
+
 export async function deleteChat(chatId: string): Promise<void> {
   try {
     await apiService(`/api/Chats/${chatId}`, { method: 'DELETE' });
 
+    abortChatClientToolCalls(chatId);
     purgeChatCaches(chatId);
   } catch (error) {
     console.error(`Error deleting chat ${chatId}:`, error);
@@ -438,8 +446,10 @@ export async function branchChat(chatId: string, messageId: string): Promise<str
  * message that continued after waiting is stopped and keeps what it had.
  *
  * `cancelled` is false when the generation had already finished: leave the chat alone.
+ * The client tool calls running for the message are aborted.
  */
 export async function cancelGeneration(chatId: string, messageId: string): Promise<{ cancelled: boolean; undone: boolean }> {
+  abortClientToolCalls(messageId);
   try {
     const response = await apiService.post<{ cancelled: boolean; undone: boolean }>(
       `/api/Chats/${chatId}/messages/${messageId}/cancel`,
@@ -453,8 +463,9 @@ export async function cancelGeneration(chatId: string, messageId: string): Promi
 }
 
 // The chat is gone server-side once its last exchange is cancelled away; drop it locally too
-// instead of waiting for a refetch that would 404.
+// instead of waiting for a refetch that would 404, and abort its running client tool calls.
 export function forgetChat(chatId: string): void {
+  abortChatClientToolCalls(chatId);
   purgeChatCaches(chatId);
 }
 
@@ -788,7 +799,7 @@ function flushBuffer(messageId: string): void {
  * Answers a tool call a message waits on, then reloads the chat: the entry now holds the
  * answer, and the last answer the message waited for sets it generating again. A 409 means
  * the call no longer waits (another tab answered, or a new message left it unanswered); it is
- * returned as not accepted, not raised.
+ * returned as not accepted, not raised, and the client tool calls running for the message are aborted.
  */
 export async function respondToToolCall(
   chatId: string,
@@ -806,6 +817,7 @@ export async function respondToToolCall(
     return await apiService.post<ToolCallResponseResultDto>(endpoint, body);
   } catch (error) {
     if (error instanceof ApiError && error.status === 409) {
+      abortClientToolCalls(messageId);
       return { accepted: false, continued: false };
     }
     throw error;

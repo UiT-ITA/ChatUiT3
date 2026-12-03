@@ -3,7 +3,17 @@ import { respondToToolCall } from "../chatService";
 import { getClientTool } from "./clientToolRegistry";
 import { trackError } from "../telemetryService";
 
-const inFlight = new Set<string>();
+/** The calls running in this tab, by tool call id, with the message they belong to. */
+const inFlight = new Map<string, { messageId: string; controller: AbortController }>();
+
+/** Aborts the running calls of a message, or every running call when no message is given. */
+export function abortClientToolCalls(messageId?: string): void {
+  for (const call of inFlight.values()) {
+    if (messageId === undefined || call.messageId === messageId) {
+      call.controller.abort();
+    }
+  }
+}
 
 /** The arguments of a call, parsed. Throws when they are not valid JSON. */
 function parseArguments(entry: ActivityEntryDto): unknown {
@@ -66,6 +76,7 @@ export function runWaitingClientCalls(chat: ChatDto): void {
 /**
  * Runs a client tool a message waits on and posts the result. A tool this tab does not know is
  * left alone: another client type may own it. A call already running in this tab is not run again.
+ * A call that is aborted while it runs posts nothing.
  */
 export async function runClientToolCall(chatId: string, messageId: string, entry: ActivityEntryDto): Promise<void> {
   const toolCallId = entry.toolCallId;
@@ -74,7 +85,8 @@ export async function runClientToolCall(chatId: string, messageId: string, entry
     return;
   }
 
-  inFlight.add(toolCallId);
+  const controller = new AbortController();
+  inFlight.set(toolCallId, { messageId, controller });
   let result: string;
   let isError = false;
 
@@ -84,7 +96,7 @@ export async function runClientToolCall(chatId: string, messageId: string, entry
       chatId,
       messageId,
       toolCallId,
-      signal: new AbortController().signal,
+      signal: controller.signal,
     });
 
     if (typeof outcome === "string") {
@@ -99,7 +111,9 @@ export async function runClientToolCall(chatId: string, messageId: string, entry
   }
 
   try {
-    await respondToToolCall(chatId, messageId, toolCallId, { kind: "clientResult", result, isError });
+    if (!controller.signal.aborted) {
+      await respondToToolCall(chatId, messageId, toolCallId, { kind: "clientResult", result, isError });
+    }
   } catch (error) {
     console.error(`Failed to deliver client tool result for ${toolCallId}:`, error);
   } finally {
