@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSignals } from '@preact/signals-react/runtime';
 import { useTranslation } from 'react-i18next';
-import { getAssistants, deleteAssistant, toggleFavorite, toggleVisibility, addSharedAssistant, invalidateAssistants, removeSharedAssistant, setDefaultAssistant, clearDefaultAssistant } from '../../services/assistantService';
+import { getAssistants, deleteAssistant, toggleFavorite, toggleVisibility, invalidateAssistants, removeSharedAssistant, setDefaultAssistant, clearDefaultAssistant } from '../../services/assistantService';
 import { getModels } from '../../services/modelService';
 import { getTools } from '../../services/toolService';
 import { setUserSelectedAssistantId } from '../../services/chatService';
@@ -22,6 +22,7 @@ import AssistantDeleteFooter from './AssistantDeleteFooter';
 import KnowledgeFileList from './KnowledgeFileList';
 import { assistantFilesEndpoint } from '../../services/fileService';
 import AddExternalAssistant from './AddExternalAssistant';
+import AddSharedAssistantDialog from './AddSharedAssistantDialog';
 import ShareModal from './ShareModal';
 import Button from '../common/Button';
 import { FieldDescription } from '../common/Field';
@@ -42,12 +43,11 @@ import { ErrorCode, formatError } from '../../errors/errorCodes';
 
 type AssistantVariant = AssistantDto['type'];
 
-const AssistantsPage: React.FC = () => {
+const AssistantsPageContent: React.FC = () => {
   useSignals();
   const { t } = useTranslation();
   const { assistantId } = useParams<{ assistantId?: string }>();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
   const assistantList = getAssistants();
   const models = getModels().value ?? [];
   const tools = getTools().value ?? [];
@@ -61,20 +61,6 @@ const AssistantsPage: React.FC = () => {
   }
 
   const isNew = assistantId === 'new';
-
-  // Adds the shared assistant in the `add` URL parameter
-  useEffect(() => {
-    const addAssistantId = searchParams.get('add');
-    if (!addAssistantId) return;
-    addSharedAssistant(addAssistantId)
-      .then(() => invalidateAssistants())
-      .then(() => {
-        const newSearchParams = new URLSearchParams(searchParams);
-        newSearchParams.delete('add');
-        setSearchParams(newSearchParams, { replace: true });
-      })
-      .catch(error => console.error('Failed to add shared assistant from URL:', error));
-  }, [searchParams, setSearchParams]);
 
   const handleToggleVisibility = (id: string) =>
     toggleVisibility(id).catch(error => console.error('Failed to toggle visibility:', error));
@@ -457,6 +443,24 @@ const AssistantsPage: React.FC = () => {
 
       <AddExternalAssistant />
     </Page>
+  );
+};
+
+/** The assistants pages, and the dialog for the share link in the `add` URL parameter on any of them. */
+const AssistantsPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const addInviteId = searchParams.get('add');
+  const closeAddDialog = () => {
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.delete('add');
+    setSearchParams(newSearchParams, { replace: true });
+  };
+
+  return (
+    <>
+      <AssistantsPageContent />
+      {addInviteId && <AddSharedAssistantDialog key={addInviteId} inviteId={addInviteId} onClose={closeAddDialog} />}
+    </>
   );
 };
 

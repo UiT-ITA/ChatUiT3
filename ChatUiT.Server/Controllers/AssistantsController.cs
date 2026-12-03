@@ -306,18 +306,42 @@ public class AssistantsController : ControllerBase
         return Ok();
     }
 
-    [HttpPost("shared/{assistantId}")]
-    public async Task<ActionResult> AddSharedAssistant(string assistantId)
+    [HttpGet("shared/{inviteId}")]
+    public async Task<ActionResult<AssistantSummaryDto>> GetSharedAssistant(string inviteId)
+    {
+        try
+        {
+            return Ok(await _assistantService.GetAssistantInviteSummaryAsync(inviteId, _userService.GetUserIdentity(User), _userService.GetUserAccess(User)));
+        }
+        catch (AssistantInviteException ex)
+        {
+            return ApiErrors.BadRequest(ex.Error);
+        }
+        catch (SharedAssistantRefusedException ex)
+        {
+            return ApiErrors.BadRequest(ErrorCodes.SharedAssistantToolsNotAllowed, ex.Message, new { error = "tools_not_allowed", disallowedTools = ex.DisallowedToolNames });
+        }
+    }
+
+    [HttpPost("shared/{inviteId}")]
+    public async Task<ActionResult> AddSharedAssistant(string inviteId)
     {
         try
         {
             var userId = GetCurrentUserId();
-            await _assistantService.AddSharedAssistantAsync(assistantId, userId, _userService.GetUserAccess(User));
+            if (!await _assistantService.AddSharedAssistantAsync(inviteId, userId, _userService.GetUserAccess(User)))
+            {
+                return ApiErrors.Result(StatusCodes.Status500InternalServerError, ErrorCodes.InternalServerError);
+            }
 
             // Notify all clients that assistant data has changed
             await _hubContext.Clients.Group(userId).AssistantsUpdated();
 
             return Ok();
+        }
+        catch (AssistantInviteException ex)
+        {
+            return ApiErrors.BadRequest(ex.Error);
         }
         catch (SharedAssistantRefusedException ex)
         {
@@ -338,11 +362,11 @@ public class AssistantsController : ControllerBase
     }
 
     [HttpPost("{assistantId}/share-link")]
-    public async Task<ActionResult<string>> GenerateShareLink(string assistantId)
+    public async Task<ActionResult<string>> GenerateShareLink(string assistantId, [FromBody] CreateAssistantInviteDto choices)
     {
         var userId = GetCurrentUserId();
-        var shareLink = await _assistantService.GenerateShareLinkAsync(assistantId, userId);
-        return Ok(shareLink);
+        var inviteId = await _assistantService.GenerateShareLinkAsync(assistantId, userId, choices);
+        return Ok(inviteId);
     }
 
     [HttpGet("models")]

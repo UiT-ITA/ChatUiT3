@@ -60,12 +60,13 @@ function statusFallback(status: number): { code: ErrorCode; text: string } {
 
 /**
  * Sends an authenticated request and returns the successful response. A non-2xx response
- * shows a toast and throws ApiError. A FormData body is sent as multipart, anything else as JSON.
+ * shows a toast, unless quiet is set, and throws ApiError. A FormData body is sent as multipart, anything else as JSON.
  */
 async function send(
   endpoint: string,
   options: RequestInit,
-  accept: string
+  accept: string,
+  quiet = false
 ): Promise<Response> {
   // Reads wait until the training is passed. Changes wait for the training status, and fail without a passed training.
   if (!WITHOUT_TRAINING.some(path => endpoint.startsWith(path))) {
@@ -108,7 +109,9 @@ async function send(
     });
   } catch (err) {
     const networkError = new CodedError(ErrorCode.Network, i18n.t("errors.network"), undefined, { cause: err });
-    addNotification({ level: "Error", message: networkError.displayMessage });
+    if (!quiet) {
+      addNotification({ level: "Error", message: networkError.displayMessage });
+    }
     trackError("network", { message: "The request did not reach the server", error: err });
     throw networkError;
   }
@@ -166,7 +169,7 @@ async function send(
     // A 409 from a tool-call respond means another tab or the timeout got there first; the
     // caller adopts the returned status quietly.
     const isToolRespond409 = status === 409 && /\/tool-calls\/[^/]+\/respond$/.test(endpoint);
-    if (!isChatGet404 && !isToolRespond409) {
+    if (!quiet && !isChatGet404 && !isToolRespond409) {
       addNotification({ level, message: displayMessage });
     }
     throw new ApiError(`API call failed: ${response.status} ${response.statusText}`, response.status, endpoint, displayMessage, errorCode, ref);
@@ -177,9 +180,10 @@ async function send(
 
 async function apiService<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  quiet = false
 ): Promise<T> {
-  const response = await send(endpoint, options, "application/json");
+  const response = await send(endpoint, options, "application/json", quiet);
 
   if (response.status === 204) {
     return undefined as T;
