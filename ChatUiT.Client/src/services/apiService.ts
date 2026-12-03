@@ -42,13 +42,13 @@ const LEGACY_ERRORS: Record<string, { code: ErrorCode; key: string }> = {
 
 /** The client code and text for a status the server sent no message for. */
 function statusFallback(status: number): { code: ErrorCode; text: string } {
-  if (status === 401) return { code: ErrorCode.Unauthorized, text: "You are not authorized to perform this action." };
-  if (status === 403) return { code: ErrorCode.Forbidden, text: "You are not authorized to perform this action." };
-  if (status === 404) return { code: ErrorCode.NotFound, text: "Resource not found." };
+  if (status === 401) return { code: ErrorCode.Unauthorized, text: i18n.t("errors.unauthorized") };
+  if (status === 403) return { code: ErrorCode.Forbidden, text: i18n.t("errors.unauthorized") };
+  if (status === 404) return { code: ErrorCode.NotFound, text: i18n.t("errors.notFound") };
   if (status === 413) return { code: ErrorCode.TooLarge, text: i18n.t("errors.tooLarge") };
-  if (status === 429) return { code: ErrorCode.RateLimited, text: "Rate limit reached. Please try again." };
-  if (status >= 500) return { code: ErrorCode.ServerError, text: "Internal server error. Please try again." };
-  return { code: ErrorCode.RequestFailed, text: `Request failed (${status}).` };
+  if (status === 429) return { code: ErrorCode.RateLimited, text: i18n.t("errors.rateLimited") };
+  if (status >= 500) return { code: ErrorCode.ServerError, text: i18n.t("errors.serverError") };
+  return { code: ErrorCode.RequestFailed, text: i18n.t("errors.requestFailed", { status }) };
 }
 
 /**

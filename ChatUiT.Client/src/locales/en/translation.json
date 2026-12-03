@@ -249,6 +249,11 @@
       },
       "toolsSharingNote": "Others can only add this assistant if they are allowed to use all of its toolboxes.",
       "toolUnavailable": "No longer available to you. Untick it to save.",
+      "modelCapabilities": {
+        "context": "Context: {{value}}",
+        "output": "Output: {{value}}",
+        "knowledge": "Knowledge: {{value}}"
+      },
       "access": {
         "title": "Who may use this assistant",
         "help": "Tool policies are not enforced on system assistants. Whoever is admitted here gets every toolbox on it.",
@@ -1247,6 +1252,11 @@
     "realtimeConnectionFailed": "Could not open the live connection to the server.",
     "signInFailed": "Sign-in failed.",
     "trainingStatusFailed": "Your training status could not be loaded.",
-    "network": "Network error. Check your connection and try again."
+    "network": "Network error. Check your connection and try again.",
+    "unauthorized": "You are not authorized to perform this action.",
+    "notFound": "Resource not found.",
+    "rateLimited": "Rate limit reached. Please try again.",
+    "serverError": "Internal server error. Please try again.",
+    "requestFailed": "Request failed ({{status}})."
   }
 }
