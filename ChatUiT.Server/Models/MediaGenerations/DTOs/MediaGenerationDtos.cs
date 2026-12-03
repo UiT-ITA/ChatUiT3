@@ -32,13 +32,20 @@ public class MediaGenerationDto
         FinishedAt = generation.FinishedAt,
         InputTokens = generation.InputTokens,
         OutputTokens = generation.OutputTokens,
-        Outputs = generation.Outputs.Select(o => new MediaOutputDto
-        {
-            Id = o.Id,
-            Index = o.Index,
-            PartialIndex = o.PartialIndex,
-            MediaType = o.MediaType
-        }).ToList()
+        Outputs = generation.Files.Count > 0
+            ? generation.Files.Select((f, index) => new MediaOutputDto
+            {
+                Id = f.Id,
+                Index = index,
+                MediaType = f.ContentType
+            }).ToList()
+            : generation.Outputs.Select(o => new MediaOutputDto
+            {
+                Id = o.Id,
+                Index = o.Index,
+                PartialIndex = o.PartialIndex,
+                MediaType = o.MediaType
+            }).ToList()
     };
 }
 

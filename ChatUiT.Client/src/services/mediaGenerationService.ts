@@ -92,6 +92,14 @@ export async function refineImagePrompt(modelId: string, request: RefineImagePro
   return result.prompt;
 }
 
+/** Empties the list after the server has deleted every generation, and releases the downloads. */
+export function clearGenerations(): void {
+  for (const generation of generationsSignal.value ?? []) {
+    for (const url of Object.values(generation.outputUrls)) URL.revokeObjectURL(url);
+  }
+  generationsSignal.value = [];
+}
+
 /** Asks the server again for the events of every running generation, after the hub has reconnected. */
 export function resumeGenerationStreams(): void {
   for (const generation of generationsSignal.value ?? []) {
@@ -101,6 +109,16 @@ export function resumeGenerationStreams(): void {
 
 export async function cancelGeneration(generationId: string): Promise<void> {
   await apiService.post<void>(`/api/media-generations/${generationId}/cancel`, {});
+}
+
+/** Deletes a generation and its images, and removes it from the list with its downloads. */
+export async function deleteGeneration(generationId: string): Promise<void> {
+  await apiService.delete<void>(`/api/media-generations/${generationId}`);
+  const list = generationsSignal.value ?? [];
+  for (const url of Object.values(list.find(g => g.id === generationId)?.outputUrls ?? {})) {
+    URL.revokeObjectURL(url);
+  }
+  generationsSignal.value = list.filter(g => g.id !== generationId);
 }
 
 /** Applies one event from the hub. Replayed events for outputs already known are ignored. A failure removes the partial outputs. */

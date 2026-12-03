@@ -24,6 +24,7 @@ public partial class DatabaseService
         public CosmosContainerOptions Chats { get; set; } = new CosmosContainerOptions { Name = "Chats", PartitionKeyPath = "/userId" };
         public CosmosContainerOptions ChatMessages { get; set; } = new CosmosContainerOptions { Name = "ChatMessages", PartitionKeyPath = "/userId" };
         public CosmosContainerOptions Content { get; set; } = new CosmosContainerOptions { Name = "Content", PartitionKeyPath = "/userId" };
+        public CosmosContainerOptions MediaGenerations { get; set; } = new CosmosContainerOptions { Name = "MediaGenerations", PartitionKeyPath = "/userId" };
         public CosmosContainerOptions Models { get; set; } = new CosmosContainerOptions { Name = "Models", PartitionKeyPath = "/partitionKey" };
         public CosmosContainerOptions ModelEndpoints { get; set; } = new CosmosContainerOptions { Name = "ModelEndpoints", PartitionKeyPath = "/partitionKey" };
         public CosmosContainerOptions Assistants { get; set; } = new CosmosContainerOptions { Name = "Assistants", PartitionKeyPath = "/partitionKey" };

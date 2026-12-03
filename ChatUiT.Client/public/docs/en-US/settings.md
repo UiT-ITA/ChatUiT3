@@ -28,6 +28,6 @@ The rest of the tab tells every assistant a little about you, so you do not have
 
 ## Data control
 
-- **Chat retention period** and **Auto-delete old chats**: with auto-delete on, chats not changed within the chosen period, from one week to one year, are deleted automatically. Favourite chats are never deleted automatically. With the period set to forever, no chats are deleted. The check runs once an hour.
+- **Chat retention period** and **Auto-delete old chats**: with auto-delete on, chats not changed within the chosen period, from one week to one year, are deleted automatically, and so are generated images older than the period. Favourite chats are never deleted automatically. With the period set to forever, no chats are deleted. The check runs once an hour.
 - **Export data** downloads a zip file with all your chats, favourites and red chats included, in the chosen format: JSON, Markdown or plain text. The zip also holds the files attached to the chats.
-- **Delete all chats** deletes every chat in your account, favourites included, with their messages and attached files. Your settings are kept. This cannot be undone.
+- **Delete all chats** deletes every chat in your account, favourites included, with their messages and attached files, and all your generated images. Your settings are kept. This cannot be undone.

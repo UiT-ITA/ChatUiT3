@@ -421,7 +421,7 @@
       "deleteAll": {
         "title": "Slett alle samtaler",
         "button": "Slett alt",
-        "confirm": "Dette sletter alle samtalene dine, også favoritter, med meldinger og vedlagte filer. Innstillingene dine beholdes. Dette kan ikke angres."
+        "confirm": "Dette sletter alle samtalene dine, også favoritter, med meldinger og vedlagte filer, og alle bildene du har generert. Innstillingene dine beholdes. Dette kan ikke angres."
       }
     }
   },

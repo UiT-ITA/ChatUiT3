@@ -421,7 +421,7 @@
       "deleteAll": {
         "title": "Delete All Chats",
         "button": "Delete All",
-        "confirm": "This deletes all your chats, favourites included, with their messages and attached files. Your settings are kept. This cannot be undone."
+        "confirm": "This deletes all your chats, favourites included, with their messages and attached files, and all your generated images. Your settings are kept. This cannot be undone."
       }
     }
   },

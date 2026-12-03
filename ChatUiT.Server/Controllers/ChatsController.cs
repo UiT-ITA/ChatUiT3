@@ -9,6 +9,7 @@ using ChatUiT.Server.Models;
 using ChatUiT.Server.Extentions;
 using ChatUiT.Server.Services.Tools;
 using ChatUiT.Server.Services.Files;
+using ChatUiT.Server.Services.MediaGenerations;
 using ChatUiT.Server.Telemetry;
 
 namespace ChatUiT.Server.Controllers;
@@ -30,6 +31,7 @@ public class ChatsController : ControllerBase
     private readonly IUserTokenProviderFactory _tokenProviders;
     private readonly FileService _fileService;
     private readonly ChatExportService _chatExportService;
+    private readonly MediaGenerationService _mediaGenerations;
 
     public ChatsController(
         IChatService chatService,
@@ -41,9 +43,11 @@ public class ChatsController : ControllerBase
         IModelService modelService,
         IUserTokenProviderFactory tokenProviders,
         FileService fileService,
-        ChatExportService chatExportService)
+        ChatExportService chatExportService,
+        MediaGenerationService mediaGenerations)
     {
         _chatExportService = chatExportService;
+        _mediaGenerations = mediaGenerations;
         _tokenProviders = tokenProviders;
         _fileService = fileService;
         _chatService = chatService;
@@ -127,12 +131,14 @@ public class ChatsController : ControllerBase
         return Ok(chatDtos);
     }
 
-    /// <summary>Deletes every chat of the caller, favourites included, with their files.</summary>
+    /// <summary>Deletes every chat of the caller, favourites included, with their files, and every generation with its images.</summary>
     [HttpDelete]
     public async Task<ActionResult> DeleteAllChats()
     {
-        var deleted = await _chatService.DeleteAllChatsAsync(GetCurrentUserId());
-        _telemetry.AllChatsDeleted(deleted);
+        var userId = GetCurrentUserId();
+        var deleted = await _chatService.DeleteAllChatsAsync(userId);
+        var deletedGenerations = await _mediaGenerations.DeleteAllAsync(userId);
+        _telemetry.AllChatsDeleted(deleted, deletedGenerations);
         return NoContent();
     }
 

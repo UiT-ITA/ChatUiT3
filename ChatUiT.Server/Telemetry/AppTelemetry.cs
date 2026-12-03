@@ -62,11 +62,11 @@ public sealed class AppTelemetry
             ["age_days"] = ageDays
         });
 
-    public void AllChatsDeleted(int chatCount) =>
-        Usage("chat.all_deleted", new() { ["chat.count"] = chatCount });
+    public void AllChatsDeleted(int chatCount, int generationCount) =>
+        Usage("chat.all_deleted", new() { ["chat.count"] = chatCount, ["generation.count"] = generationCount });
 
-    public void ChatsAutoDeleted(int chatCount, string period) =>
-        Operational(LogLevel.Information, "chat.auto_deleted", new() { ["chat.count"] = chatCount, ["retention.period"] = period });
+    public void ChatsAutoDeleted(int chatCount, int generationCount, string period) =>
+        Operational(LogLevel.Information, "chat.auto_deleted", new() { ["chat.count"] = chatCount, ["generation.count"] = generationCount, ["retention.period"] = period });
 
     public void ChatAutoDeleteFailed(Exception exception) =>
         Error("chat.auto_delete_failed", new(), exception);
@@ -309,6 +309,9 @@ public sealed class AppTelemetry
         fields[FieldNames.UserErrorCode] = userErrorCode;
         Usage("image.generation_finished", fields, exception);
     }
+
+    public void ImageGenerationSaveFailed(string generationId, Exception exception) =>
+        Error("image.generation_save_failed", new() { ["generation.id"] = generationId }, exception);
 
     public void ImageStreamMissing(string generationId) =>
         Operational(LogLevel.Warning, "image.stream_missing", new() { ["generation.id"] = generationId });

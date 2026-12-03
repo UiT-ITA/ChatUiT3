@@ -29,6 +29,7 @@ public partial class DatabaseService : IDatabaseService
     private readonly Container? _chatContainer;
     private readonly Container? _chatMessageContainer;
     private readonly Container? _contentContainer;
+    private readonly Container? _mediaGenerationContainer;
     private readonly Container? _modelContainer;
     private readonly Container? _modelEndpointContainer;
     private readonly Container? _assistantContainer;
@@ -72,6 +73,7 @@ public partial class DatabaseService : IDatabaseService
         _chatContainer = _userDataDatabase.GetContainer(_options.Chats.Name);
         _chatMessageContainer = _userDataDatabase.GetContainer(_options.ChatMessages.Name);
         _contentContainer = _userDataDatabase.GetContainer(_options.Content.Name);
+        _mediaGenerationContainer = _userDataDatabase.GetContainer(_options.MediaGenerations.Name);
         _modelContainer = _configurationDatabase.GetContainer(_options.Models.Name);
         _modelEndpointContainer = _configurationDatabase.GetContainer(_options.ModelEndpoints.Name);
         _assistantContainer = _configurationDatabase.GetContainer(_options.Assistants.Name);
@@ -84,7 +86,7 @@ public partial class DatabaseService : IDatabaseService
     private async Task EnsureInitializedAsync()
     {
         if (_userDataDatabase == null || _configurationDatabase == null ||
-            _userContainer == null || _chatContainer == null || _chatMessageContainer == null || _contentContainer == null ||
+            _userContainer == null || _chatContainer == null || _chatMessageContainer == null || _contentContainer == null || _mediaGenerationContainer == null ||
             _modelContainer == null || _modelEndpointContainer == null || _assistantContainer == null ||
             _appSettingsContainer == null || _toolPolicyContainer == null || _internalAgentsContainer == null)
         {
@@ -126,6 +128,7 @@ public partial class DatabaseService : IDatabaseService
             (_userDataDatabase, _options.Chats, false),
             (_userDataDatabase, _options.ChatMessages, false),
             (_userDataDatabase, _options.Content, true),
+            (_userDataDatabase, _options.MediaGenerations, false),
             (_configurationDatabase, _options.Models, false),
             (_configurationDatabase, _options.ModelEndpoints, false),
             (_configurationDatabase, _options.Assistants, false),
