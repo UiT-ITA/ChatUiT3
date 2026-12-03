@@ -4,7 +4,7 @@ import defaults from "office-addin-lint/config/eslint.config.mjs";
 
 const typescriptRules = defaults.find((config) => config.rules?.["prettier/prettier"]);
 
-// src/chat is shared by every app (the Office apps, and Teams later), so it may not depend on any one of them.
+// src/chat is shared by every app (the Office apps and Teams), so it may not depend on any one of them.
 const chatBoundary = {
   files: ["src/chat/**/*.{ts,tsx}"],
   rules: {
