@@ -174,7 +174,7 @@ public class ChatService : IChatService
         var stale = waiting.Where(m => DateTime.UtcNow - m.Timestamp >= StaleNewMessageThreshold).ToList();
         foreach (var message in stale)
         {
-            await DeleteMessageWithFilesAsync(userId, chat.Id, message);
+            await DeleteMessageAsync(userId, chat.Id, message.Id);
         }
 
         if (stale.Count == waiting.Count && chat.Messages.All(m => m.Role == AiChatRole.System))
@@ -184,12 +184,6 @@ public class ChatService : IChatService
         }
 
         return true;
-    }
-
-    private async Task DeleteMessageWithFilesAsync(string userId, string chatId, Models.ChatMessage message)
-    {
-        var files = await _databaseService.DeleteMessageAsync(userId, chatId, message.Id);
-        await _fileService.DeleteFilesAsync(chatId, files);
     }
 
     // Counts are stored per message so a model switch is a key lookup on the client. Messages
@@ -361,7 +355,7 @@ public class ChatService : IChatService
         => SendStreamingMessageAsync(userId, chatId, userMessage, assistantId, promptUser, ToolSessionInput.Anonymous);
 
     public Task SendStreamingMessageAsync(string userId, string chatId, Models.ChatMessage userMessage, string? assistantId, PromptUserContext promptUser, ToolSessionInput tools, IReadOnlyList<PendingAnswerDto>? answers = null)
-        => SendStreamingMessageAsync(userId, chatId, userMessage, assistantId, promptUser, tools, answers, isStored: false);
+        => SendStreamingMessageAsync(userId, chatId, userMessage, assistantId, promptUser, tools, answers, SendKind.New);
 
     public async Task<Models.ChatMessage?> CreateNewMessageAsync(string userId, string chatId, string content)
     {
@@ -391,7 +385,7 @@ public class ChatService : IChatService
 
         message.Status = AiChatStatus.Success;
         message.Timestamp = DateTime.UtcNow;
-        return await SendStreamingMessageAsync(userId, chatId, message, assistantId, promptUser, tools, answers, isStored: true);
+        return await SendStreamingMessageAsync(userId, chatId, message, assistantId, promptUser, tools, answers, SendKind.Stored);
     }
 
     public async Task<bool> DeleteNewMessageAsync(string userId, string chatId, string messageId)
@@ -402,12 +396,23 @@ public class ChatService : IChatService
             return false;
         }
 
-        await DeleteMessageWithFilesAsync(userId, chatId, message);
+        await DeleteMessageAsync(userId, chatId, message.Id);
         return true;
     }
 
+    /// <summary>The user message a reply is started for.</summary>
+    private enum SendKind
+    {
+        /// <summary>A message that is not stored yet.</summary>
+        New,
+        /// <summary>A stored message that waited for its files (status New).</summary>
+        Stored,
+        /// <summary>A sent message that is answered again. A cancel keeps what the reply had.</summary>
+        Existing
+    }
+
     /// <summary>False, with nothing started, when a stored message was already sent by another call.</summary>
-    private async Task<bool> SendStreamingMessageAsync(string userId, string chatId, Models.ChatMessage userMessage, string? assistantId, PromptUserContext promptUser, ToolSessionInput tools, IReadOnlyList<PendingAnswerDto>? answers, bool isStored)
+    private async Task<bool> SendStreamingMessageAsync(string userId, string chatId, Models.ChatMessage userMessage, string? assistantId, PromptUserContext promptUser, ToolSessionInput tools, IReadOnlyList<PendingAnswerDto>? answers, SendKind kind)
     {
         if (userMessage.Timestamp == default)
         {
@@ -422,23 +427,14 @@ public class ChatService : IChatService
         var attributedAssistantId = assistantId ?? string.Empty;
 
         // Refuses a non-red assistant in a chat that allows red data, before anything is written.
-        var chatHeader = await _databaseService.GetChatHeaderAsync(userId, chatId);
-        var targetAssistantId = string.IsNullOrWhiteSpace(assistantId) ? chatHeader?.AssistantId : assistantId;
-        var targetAssistant = string.IsNullOrWhiteSpace(targetAssistantId)
-            ? null
-            : await _assistantService.GetAssistantByIdAsync(targetAssistantId);
-        if (chatHeader is { RedEnabled: true } && targetAssistant != null && _assistantService.ClassificationOf(targetAssistant) != DataClassification.Red)
-        {
-            await NotifyErrorAsync(userId, ErrorCodes.ChatNeedsRedAssistant with { Message = $"This chat allows red data, so it can only use red assistants. \"{targetAssistant.Name}\" is not red." });
-            throw new InvalidOperationException($"Chat {chatId} allows red data but assistant {targetAssistantId} is not red");
-        }
+        var (chatHeader, targetAssistant) = await RefuseNonRedAssistantAsync(userId, chatId, assistantId);
 
         var attributedAssistantName = string.IsNullOrWhiteSpace(attributedAssistantId)
             ? string.Empty
             : targetAssistant?.Name ?? string.Empty;
 
         // Only one send gets a message that waited for its files.
-        if (isStored && !await _databaseService.MarkMessageSentAsync(userId, chatId, userMessage.Id, userMessage.Timestamp))
+        if (kind == SendKind.Stored && !await _databaseService.MarkMessageSentAsync(userId, chatId, userMessage.Id, userMessage.Timestamp))
         {
             return false;
         }
@@ -462,10 +458,10 @@ public class ChatService : IChatService
         ToolExecutionContext toolContext;
         try
         {
-            // A message that waited for its files is already stored: it is saved as sent.
-            var userMessageTask = isStored
-                ? _databaseService.UpdateMessageAsync(userId, chatId, userMessage)
-                : _databaseService.AddMessageAsync(userId, chatId, userMessage);
+            // A message that waited for its files, or is answered again, is already stored: it is saved as sent.
+            var userMessageTask = kind == SendKind.New
+                ? _databaseService.AddMessageAsync(userId, chatId, userMessage)
+                : _databaseService.UpdateMessageAsync(userId, chatId, userMessage);
             var assistantMessageTask = _databaseService.AddMessageAsync(userId, chatId, assistantMessage);
 
             await Task.WhenAll(userMessageTask, assistantMessageTask);
@@ -475,7 +471,8 @@ public class ChatService : IChatService
             var messages = chat?.Messages ?? new();
             await CloseWaitingMessagesAsync(userId, chatId, messages, answers ?? [], promptUser, tools, activeSchemes);
 
-            var wasEmpty = messages.All(m => m.Id == userMessage.Id || m.Id == assistantMessage.Id);
+            // A message that is answered again does not name the chat or read the knowledge sources again.
+            var wasEmpty = kind != SendKind.Existing && messages.All(m => m.Id == userMessage.Id || m.Id == assistantMessage.Id);
             if (wasEmpty)
             {
                 _ = Task.Run(async () => {
@@ -568,6 +565,12 @@ public class ChatService : IChatService
             throw;
         }
 
+        if (kind == SendKind.Existing)
+        {
+            RunInBackground(userId, chatId, RegisterRun(userId, assistantMessage.Id, undoesSend: false), new RunPlan(assistantMessage, request, toolContext, activeSchemes));
+            return true;
+        }
+
         RunInBackground(userId, chatId, RegisterRun(userId, assistantMessage.Id, undoesSend: true), new RunPlan(assistantMessage, request, toolContext, activeSchemes)
         {
             UndoOnCancelAsync = async () =>
@@ -575,7 +578,7 @@ public class ChatService : IChatService
                 // A cancel undoes the send entirely: both messages go away and the client puts the
                 // text back in the composer, as if it was never sent.
                 await _databaseService.DeleteMessageAsync(userId, chatId, assistantMessage.Id);
-                await DeleteMessageWithFilesAsync(userId, chatId, userMessage);
+                await DeleteMessageAsync(userId, chatId, userMessage.Id);
 
                 var remainingChat = await GetChatByIdAsync(userId, chatId, includeFileContent: false);
                 // The knowledge message alone is not a conversation.
@@ -591,6 +594,26 @@ public class ChatService : IChatService
         });
 
         return true;
+    }
+
+    /// <summary>
+    /// The chat and the assistant a reply would use. Throws, after showing the user the error, when
+    /// the chat allows red data and the assistant is not red.
+    /// </summary>
+    private async Task<(ChatHeader? Chat, Assistant? Assistant)> RefuseNonRedAssistantAsync(string userId, string chatId, string? assistantId)
+    {
+        var chatHeader = await _databaseService.GetChatHeaderAsync(userId, chatId);
+        var targetAssistantId = string.IsNullOrWhiteSpace(assistantId) ? chatHeader?.AssistantId : assistantId;
+        var targetAssistant = string.IsNullOrWhiteSpace(targetAssistantId)
+            ? null
+            : await _assistantService.GetAssistantByIdAsync(targetAssistantId);
+        if (chatHeader is { RedEnabled: true } && targetAssistant != null && _assistantService.ClassificationOf(targetAssistant) != DataClassification.Red)
+        {
+            await NotifyErrorAsync(userId, ErrorCodes.ChatNeedsRedAssistant with { Message = $"This chat allows red data, so it can only use red assistants. \"{targetAssistant.Name}\" is not red." });
+            throw new InvalidOperationException($"Chat {chatId} allows red data but assistant {targetAssistantId} is not red");
+        }
+
+        return (chatHeader, targetAssistant);
     }
 
     /// <summary>What one background run of an assistant message needs.</summary>
@@ -790,13 +813,224 @@ public class ChatService : IChatService
     }
 
     public Task AddMessageAsync(string userId, string chatId, Models.ChatMessage message)
+        => _databaseService.AddMessageAsync(userId, chatId, message);
+
+    public async Task DeleteMessageAsync(string userId, string chatId, string messageId)
     {
-        throw new NotImplementedException("AddMessageAsync is not implemented yet.");
+        var files = await _databaseService.DeleteMessageAsync(userId, chatId, messageId);
+        await _fileService.DeleteFilesAsync(chatId, files);
     }
 
-    public Task DeleteMessageAsync(string userId, string chatId, string messageId)
+    public async Task<MessageActionOutcome> RetryAsync(string userId, string chatId, string messageId, string? assistantId, PromptUserContext promptUser, ToolSessionInput tools)
     {
-        throw new NotImplementedException("DeleteMessageAsync is not implemented yet.");
+        var (outcome, chat, index) = await FindMessageAsync(userId, chatId, messageId);
+        if (outcome != MessageActionOutcome.Done)
+        {
+            return outcome;
+        }
+
+        var userIndex = chat!.Messages[index].Role switch
+        {
+            AiChatRole.User => index,
+            AiChatRole.Assistant when index > 0 => chat.Messages.FindLastIndex(index - 1, m => m.Role == AiChatRole.User),
+            _ => -1
+        };
+        if (userIndex < 0)
+        {
+            return MessageActionOutcome.MessageCannotBeRetried;
+        }
+
+        await RefuseNonRedAssistantAsync(userId, chatId, assistantId);
+        await DeleteMessagesAfterAsync(userId, chatId, chat.Messages, userIndex);
+        await AnswerAgainAsync(userId, chatId, chat.Messages[userIndex], assistantId, promptUser, tools);
+        return MessageActionOutcome.Done;
+    }
+
+    public async Task<MessageActionOutcome> EditAsync(string userId, string chatId, string messageId, string content, IReadOnlyList<string> fileIds, string? uploadMessageId, string? assistantId, PromptUserContext promptUser, ToolSessionInput tools)
+    {
+        var (outcome, chat, index) = await FindMessageAsync(userId, chatId, messageId);
+        if (outcome != MessageActionOutcome.Done)
+        {
+            return outcome;
+        }
+
+        var message = chat!.Messages[index];
+        if (message.Role != AiChatRole.User)
+        {
+            return MessageActionOutcome.MessageNotEditable;
+        }
+
+        Models.ChatMessage? upload = null;
+        if (uploadMessageId != null)
+        {
+            upload = await _databaseService.GetMessageAsync(userId, chatId, uploadMessageId);
+            if (upload is not { Role: AiChatRole.User, Status: AiChatStatus.New })
+            {
+                return MessageActionOutcome.UploadMessageNotWaiting;
+            }
+        }
+
+        var available = message.Files.Concat(upload?.Files ?? []).ToList();
+        var files = new List<ChatFile>();
+        foreach (var fileId in fileIds.Distinct())
+        {
+            var file = available.FirstOrDefault(f => f.Id == fileId);
+            if (file == null)
+            {
+                return MessageActionOutcome.FileNotFound;
+            }
+
+            files.Add(file);
+        }
+
+        await RefuseNonRedAssistantAsync(userId, chatId, assistantId);
+        await DeleteMessagesAfterAsync(userId, chatId, chat.Messages, index);
+
+        message.Content = content;
+        message.Files = files;
+        message.TokenCounts = new Dictionary<string, int>();
+        message.FileTokenCounts = new Dictionary<string, int>();
+        await _databaseService.UpdateMessageAsync(userId, chatId, message, replaceFiles: true);
+        await _fileService.DeleteFilesAsync(chatId, available.Where(f => !files.Contains(f)));
+        if (upload != null)
+        {
+            await _databaseService.DeleteMessageAsync(userId, chatId, upload.Id);
+        }
+
+        await AnswerAgainAsync(userId, chatId, message, assistantId, promptUser, tools);
+        return MessageActionOutcome.Done;
+    }
+
+    public async Task<(MessageActionOutcome Outcome, string? ChatId)> BranchAsync(string userId, string chatId, string messageId)
+    {
+        var (outcome, chat, index) = await FindMessageAsync(userId, chatId, messageId);
+        if (outcome != MessageActionOutcome.Done)
+        {
+            return (outcome, null);
+        }
+
+        var takenNames = (await _databaseService.GetChatListAsync(userId)).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        var number = 2;
+        while (takenNames.Contains($"{chat!.Name} ({number})"))
+        {
+            number++;
+        }
+
+        var now = DateTime.UtcNow;
+        var messages = chat.Messages.Take(index + 1).ToList();
+        var branch = new Chat
+        {
+            Id = Guid.NewGuid().ToString(),
+            Name = $"{chat.Name} ({number})",
+            AssistantId = chat.AssistantId,
+            RedEnabled = chat.RedEnabled,
+            CreatedAt = now,
+            UpdatedAt = now,
+            LoadedFiles = chat.LoadedFiles.Select(f => new ChatLoadedFile
+            {
+                FileId = f.FileId,
+                SourceFilename = f.SourceFilename,
+                TokenCounts = new Dictionary<string, int>(f.TokenCounts)
+            }).ToList(),
+            Messages = messages.Select(CopyForBranch).ToList()
+        };
+
+        try
+        {
+            await _fileService.CopyFilesAsync(chatId, branch.Id, messages.SelectMany(m => m.Files));
+            await _databaseService.AddChatAsync(userId, branch);
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                await _databaseService.DeleteChatAsync(userId, branch.Id);
+                await _fileService.DeleteAllAsync(branch.Id);
+            }
+            catch (Exception cleanup)
+            {
+                throw new AggregateException(ex, cleanup);
+            }
+
+            throw;
+        }
+
+        NotifyChatListUpdated(userId);
+        return (MessageActionOutcome.Done, branch.Id);
+    }
+
+    /// <summary>
+    /// A copy of the message under a new id for a branch. A message that waits on calls is copied
+    /// with the calls not answered and status Success, as a new message leaves it, so the branch
+    /// runs none of them.
+    /// </summary>
+    private static Models.ChatMessage CopyForBranch(Models.ChatMessage message)
+    {
+        var copy = new Models.ChatMessage
+        {
+            Role = message.Role,
+            Timestamp = message.Timestamp,
+            Content = message.Content,
+            Status = message.Status,
+            Files = message.Files,
+            AssistantId = message.AssistantId,
+            AssistantName = message.AssistantName,
+            Activity = message.Activity,
+            Transcript = message.Transcript,
+            TokenCounts = new Dictionary<string, int>(message.TokenCounts),
+            FileTokenCounts = new Dictionary<string, int>(message.FileTokenCounts)
+        };
+
+        if (copy.Status == AiChatStatus.AwaitingUser)
+        {
+            copy.Activity ??= new MessageActivity();
+            copy.Transcript ??= new List<TranscriptItem>();
+            AiConversationRunner.LeaveUnanswered(copy.Activity, copy.Transcript);
+            copy.Status = AiChatStatus.Success;
+            copy.TokenCounts = new Dictionary<string, int>();
+        }
+
+        return copy;
+    }
+
+    /// <summary>
+    /// The chat and the index of the message in it, with the files' content not loaded. Done when the
+    /// chat has the message and generates no response.
+    /// </summary>
+    private async Task<(MessageActionOutcome Outcome, Chat? Chat, int Index)> FindMessageAsync(string userId, string chatId, string messageId)
+    {
+        var chat = await GetChatByIdAsync(userId, chatId, includeFileContent: false);
+        if (chat == null)
+        {
+            return (MessageActionOutcome.ChatNotFound, null, -1);
+        }
+
+        var index = chat.Messages.FindIndex(m => m.Id == messageId);
+        if (index < 0)
+        {
+            return (MessageActionOutcome.MessageNotFound, chat, -1);
+        }
+
+        return chat.Messages.Any(m => m.Status == AiChatStatus.Generating)
+            ? (MessageActionOutcome.ChatIsGenerating, chat, index)
+            : (MessageActionOutcome.Done, chat, index);
+    }
+
+    /// <summary>Deletes the messages after the one at <paramref name="index"/>, with their files, the last one first.</summary>
+    private async Task DeleteMessagesAfterAsync(string userId, string chatId, List<Models.ChatMessage> messages, int index)
+    {
+        for (var later = messages.Count - 1; later > index; later--)
+        {
+            await DeleteMessageAsync(userId, chatId, messages[later].Id);
+        }
+    }
+
+    /// <summary>Starts a new reply to a user message that is the last message of the chat.</summary>
+    private Task AnswerAgainAsync(string userId, string chatId, Models.ChatMessage userMessage, string? assistantId, PromptUserContext promptUser, ToolSessionInput tools)
+    {
+        userMessage.Status = AiChatStatus.Success;
+        userMessage.Timestamp = DateTime.UtcNow;
+        return SendStreamingMessageAsync(userId, chatId, userMessage, assistantId, promptUser, tools, answers: null, SendKind.Existing);
     }
 
     public Task<(bool Cancelled, bool Undone)> CancelGenerationAsync(string userId, string chatId, string messageId)

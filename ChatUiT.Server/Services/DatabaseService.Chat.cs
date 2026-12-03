@@ -127,6 +127,12 @@ public partial class DatabaseService
         {
             await AddMessageAsync(userId, chatId, message);
         }
+
+        // Each message set updatedAt to its own timestamp. The chat keeps the later of the two.
+        if (chat.Messages.Count > 0 && chat.Messages.Max(m => m.Timestamp) < updatedAt)
+        {
+            await TouchChatAsync(userId, chatId, updatedAt, null);
+        }
     }
 
     public async Task RemoveChatAsync(string userId)
@@ -449,7 +455,7 @@ public partial class DatabaseService
         await TouchChatAsync(userId, chatId, timestamp, message.Status == AiChatStatus.New ? null : message.Status);
     }
 
-    public async Task UpdateMessageAsync(string userId, string chatId, ChatMessage message)
+    public async Task UpdateMessageAsync(string userId, string chatId, ChatMessage message, bool replaceFiles = false)
     {
         await EnsureInitializedAsync();
 
@@ -467,8 +473,8 @@ public partial class DatabaseService
 
         // Write the new blocks and replace the message document first; the old blocks
         // are only deleted once the replacement is safely stored. On failure the new
-        // blocks are removed and the existing message stays intact. The message keeps
-        // the files it has.
+        // blocks are removed and the existing message stays intact. Without replaceFiles the
+        // message keeps the files it has.
         var writtenBlockIds = new List<string>();
         try
         {
@@ -487,7 +493,7 @@ public partial class DatabaseService
                 ContentBlockIds = contentBlockIds,
                 ActivityBlockIds = activityBlockIds,
                 TranscriptBlockIds = transcriptBlockIds,
-                Files = existingMessage.Files,
+                Files = replaceFiles ? message.Files : existingMessage.Files,
                 // A full replace, so anything not carried here is wiped. Callers that build a
                 // partial message (the stale-generation fixup, for one) leave these blank.
                 AssistantId = string.IsNullOrWhiteSpace(message.AssistantId)
@@ -496,11 +502,11 @@ public partial class DatabaseService
                 AssistantName = string.IsNullOrWhiteSpace(message.AssistantName)
                     ? existingMessage.AssistantName
                     : message.AssistantName,
-                TokenCounts = message.TokenCounts is { Count: > 0 }
-                    ? message.TokenCounts
+                TokenCounts = replaceFiles || message.TokenCounts is { Count: > 0 }
+                    ? message.TokenCounts ?? new Dictionary<string, int>()
                     : existingMessage.TokenCounts,
-                FileTokenCounts = message.FileTokenCounts is { Count: > 0 }
-                    ? message.FileTokenCounts
+                FileTokenCounts = replaceFiles || message.FileTokenCounts is { Count: > 0 }
+                    ? message.FileTokenCounts ?? new Dictionary<string, int>()
                     : existingMessage.FileTokenCounts
             };
 

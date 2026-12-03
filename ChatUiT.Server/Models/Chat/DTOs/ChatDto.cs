@@ -107,6 +107,30 @@ public class CreateMessageDto
     public string Content { get; set; } = string.Empty;
 }
 
+/// <summary>Answers a message again.</summary>
+public class RetryMessageDto
+{
+    public string AssistantId { get; set; } = string.Empty;
+
+    /// <summary>Tools the client offers to run itself for the reply. Not stored.</summary>
+    public List<ClientToolDeclarationDto>? ClientTools { get; set; }
+
+    /// <summary>The client's IANA time zone, for knowledge sources that depend on "today". Not stored.</summary>
+    public string? TimeZone { get; set; }
+}
+
+/// <summary>Changes the text and files of a user message and answers it again.</summary>
+public class EditMessageDto : RetryMessageDto
+{
+    public string Content { get; set; } = string.Empty;
+
+    /// <summary>The files the message gets, in order: its own and those uploaded to <see cref="UploadMessageId"/>.</summary>
+    public List<string> FileIds { get; set; } = new();
+
+    /// <summary>A message created for the new files, which waits for its files. It is deleted.</summary>
+    public string? UploadMessageId { get; set; }
+}
+
 /// <summary>Sends a message that was created, with its files uploaded, and starts the reply.</summary>
 public class SendMessageDto
 {

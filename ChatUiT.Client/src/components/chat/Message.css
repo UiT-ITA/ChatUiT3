@@ -16,6 +16,11 @@
   margin-top: 0;
 }
 
+/* The editing field of a user message takes the full width */
+.message--editing {
+  align-items: stretch;
+}
+
 .message__body {
   color: var(--text);
   overflow-wrap: anywhere;

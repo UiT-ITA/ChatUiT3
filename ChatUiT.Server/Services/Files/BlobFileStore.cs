@@ -168,6 +168,35 @@ public sealed partial class BlobFileStore
         await _blobs.DeleteAsync(container, InputPrefix + name + EncryptedEnding, cancellationToken);
     }
 
+    /// <summary>Copies every blob of the file, encrypted or not, to the other owner's container under the same names.</summary>
+    public async Task CopyFileAsync(string fromOwnerId, string toOwnerId, string name, CancellationToken cancellationToken)
+    {
+        var from = Container(fromOwnerId);
+        var to = Container(toOwnerId);
+        await _blobs.EnsureContainerAsync(to, cancellationToken);
+
+        var blobs = new List<string>();
+        await foreach (var blob in _blobs.ListAsync(from, ConvertedFolder(name), cancellationToken))
+        {
+            blobs.Add(blob);
+        }
+
+        blobs.Add(InputPrefix + name);
+        blobs.Add(InputPrefix + name + EncryptedEnding);
+
+        foreach (var blob in blobs)
+        {
+            await using var content = await _blobs.OpenReadAsync(from, blob, cancellationToken);
+            if (content == null)
+            {
+                continue;
+            }
+
+            await using var output = await _blobs.OpenWriteAsync(to, blob, cancellationToken);
+            await content.CopyToAsync(output, cancellationToken);
+        }
+    }
+
     /// <summary>Deletes the container with everything in it.</summary>
     public Task DeleteAllAsync(string ownerId, CancellationToken cancellationToken)
         => IsValidOwnerId(ownerId) ? _blobs.DeleteContainerAsync(ownerId, cancellationToken) : Task.CompletedTask;

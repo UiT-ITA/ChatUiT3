@@ -3,7 +3,6 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { useTranslation } from 'react-i18next';
 import { sendMessage, sendNewChatMessage, deleteChat, getCurrentChatId, getCurrentAssistantId, getChat, cancelGeneration, forgetChat, MessageNotSentError } from '../../services/chatService';
 import { removeCachedChat } from '../../hooks/useChatCache';
-import { MAX_FILE_BYTES } from '../../services/fileService';
 import AssistantSelector from './AssistantSelector';
 import { parseRoute } from '../../utils/routes';
 import ChatClassification from './ChatClassification';
@@ -19,10 +18,10 @@ import Text from '../common/Text';
 import ContextUsageDetails from './ContextUsageDetails';
 import FileThumbnail from './FileThumbnail';
 import type { ComposerFile } from '../../types/fileModels';
-import { SUPPORTED_IMPORT_ACCEPT, formatFileSize, isValidFileType } from '../../utils/fileUtils';
+import { SUPPORTED_IMPORT_ACCEPT } from '../../utils/fileUtils';
+import { MAX_MESSAGE_FILES, acceptComposerFiles, warnTypeNotSupported } from './composerFiles';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { addNotification } from '../../services/notificationService';
-import { ErrorCode, formatError } from '../../errors/errorCodes';
 import { getContextUsage } from '../../services/contextUsageService';
 import { formatTokens, formatTokensCompact } from '../../utils/tokenCounting';
 import TextArea from '../common/TextArea';
@@ -161,19 +160,10 @@ export default function ChatInput() {
 
   // Adds the files that are of a supported type and within the size limit. They are uploaded when the message is sent.
   const addFiles = (files: File[]) => {
-    const accepted: ComposerFile[] = [];
-    for (const file of files) {
-      if (!isValidFileType(file)) {
-        addNotification({ level: 'Warning', message: `${file.name}: ${formatError(t('files.typeNotSupported'), ErrorCode.FileTypeNotSupported)}` });
-      } else if (file.size > MAX_FILE_BYTES) {
-        addNotification({ level: 'Warning', message: `${file.name}: ${formatError(t('files.tooLarge', { limit: formatFileSize(MAX_FILE_BYTES) }), ErrorCode.FileTooLarge)}` });
-      } else {
-        accepted.push({ id: crypto.randomUUID(), file });
-      }
-    }
+    const accepted = acceptComposerFiles(files);
     if (accepted.length === 0) return;
 
-    setSelectedFiles(prev => [...prev, ...accepted].slice(0, 10));
+    setSelectedFiles(prev => [...prev, ...accepted].slice(0, MAX_MESSAGE_FILES));
   };
 
   const removeFile = (fileId: string) => {
@@ -191,7 +181,7 @@ export default function ChatInput() {
             addFiles(details.added);
             if (details.reason === 'drop') textareaRef.current?.focus();
           }}
-          onReject={rejected => rejected.forEach(({ file }) => addNotification({ level: 'Warning', message: `${file.name}: ${formatError(t('files.typeNotSupported'), ErrorCode.FileTypeNotSupported)}` }))}
+          onReject={rejected => rejected.forEach(({ file }) => warnTypeNotSupported(file))}
         >
           <FileInputDropzone render={<form className="composer-card" onSubmit={handleSendMessage} />} pasteTarget={() => textareaRef.current}>
             <InteractionCard dock={dock} />

@@ -26,6 +26,7 @@ public interface IDatabaseService
     Task<List<MessageFile>> GetChatFilesAsync(string userId, string chatId);
     /// <summary>Sets IsEncrypted on a file on a message. False when the message has no such file.</summary>
     Task<bool> MarkChatFileEncryptedAsync(string userId, string chatId, string messageId, string fileId);
+    /// <summary>Adds the chat with its messages. The chat's updatedAt is the later of its own and its last message's.</summary>
     Task AddChatAsync(string userId, Chat chat);
     Task DeleteChatAsync(string userId, string chatId);
     Task UpdateChatAsync(string userId, string chatId, string? newTitle, string? newAssistantId = null);
@@ -48,7 +49,11 @@ public interface IDatabaseService
     Task<bool> MarkMessageSentAsync(string userId, string chatId, string messageId, DateTime timestamp);
     /// <summary>Adds a file to a message with status New, and sets the message's timestamp to now. False when the chat has no such message.</summary>
     Task<bool> AddMessageFileAsync(string userId, string chatId, string messageId, ChatFile file);
-    Task UpdateMessageAsync(string userId, string chatId, ChatMessage message);
+    /// <summary>
+    /// Replaces the message. It keeps the files it has, unless <paramref name="replaceFiles"/> is set:
+    /// then it gets the message's files and token counts as they are.
+    /// </summary>
+    Task UpdateMessageAsync(string userId, string chatId, ChatMessage message, bool replaceFiles = false);
     /// <summary>Deletes the message with its content in the database. Returns its files, whose blobs are not deleted.</summary>
     Task<List<ChatFile>> DeleteMessageAsync(string userId, string chatId, string messageId);
     Task SetMessageTokenCountsAsync(string userId, string chatId, string messageId, IReadOnlyDictionary<string, int> tokenCounts, IReadOnlyDictionary<string, int> fileTokenCounts);

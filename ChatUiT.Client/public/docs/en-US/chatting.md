@@ -41,8 +41,6 @@ Hover over a message to see its buttons.
 
 - **Copy** copies the message as formatted text. Tables and headings survive a paste into Word or an email.
 
-> [!NOT_IMPLEMENTED]
-
 - **Retry** asks the assistant to answer again.
 - **Edit** lets you change your own message and resend it. The answers after it are replaced.
 - **Branch** starts a new chat that begins with the conversation up to that message.

@@ -41,7 +41,27 @@ public interface IChatService
     /// <summary>Deletes a message that waits for its files, with the files uploaded to it. False when the chat has no such message.</summary>
     Task<bool> DeleteNewMessageAsync(string userId, string chatId, string messageId);
     Task AddMessageAsync(string userId, string chatId, ChatMessage message);
+    /// <summary>Deletes the message with its files.</summary>
     Task DeleteMessageAsync(string userId, string chatId, string messageId);
+
+    /// <summary>
+    /// Answers again. For a user message the later messages are deleted. For an assistant message it
+    /// and the later messages are deleted, and the user message before it is answered.
+    /// </summary>
+    Task<MessageActionOutcome> RetryAsync(string userId, string chatId, string messageId, string? assistantId, PromptUserContext promptUser, ToolSessionInput tools);
+
+    /// <summary>
+    /// Changes the text and files of a user message, deletes the files it no longer has and the later
+    /// messages, and answers it again. <paramref name="fileIds"/> are the files it gets, in order: its
+    /// own and those uploaded to <paramref name="uploadMessageId"/>, a message with status New that is deleted.
+    /// </summary>
+    Task<MessageActionOutcome> EditAsync(string userId, string chatId, string messageId, string content, IReadOnlyList<string> fileIds, string? uploadMessageId, string? assistantId, PromptUserContext promptUser, ToolSessionInput tools);
+
+    /// <summary>
+    /// A new chat with a copy of the messages up to and including the message, with their files. It is
+    /// red when the chat is red, and is named after the chat with the first free number, " (2)" and up.
+    /// </summary>
+    Task<(MessageActionOutcome Outcome, string? ChatId)> BranchAsync(string userId, string chatId, string messageId);
 
     /// <summary>
     /// Stops a running generation. A new message is undone (Undone true); a message that continued
@@ -69,4 +89,17 @@ public interface IChatService
 
     // Streaming AI Response without chat
     Task<string> GetStreamingResponseAsync(string userId, ChatSettings settings, List<ChatMessage> messages);
+}
+
+/// <summary>How a retry, edit or branch of a message went.</summary>
+public enum MessageActionOutcome
+{
+    Done,
+    ChatNotFound,
+    MessageNotFound,
+    ChatIsGenerating,
+    MessageNotEditable,
+    MessageCannotBeRetried,
+    FileNotFound,
+    UploadMessageNotWaiting
 }
