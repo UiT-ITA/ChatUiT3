@@ -22,6 +22,8 @@ function ChatHistory({ chatId }: { chatId: string }) {
   const messages = chat.value?.messages ?? NO_MESSAGES
   // The chat's assistant name, for messages without an assistant name of their own
   const fallbackAssistantName = (getSelectableAssistants().value || []).find((a) => a.id === chat.value?.assistantId)?.name
+  // Retry, edit and branch wait until the chat generates no response
+  const generating = messages.some((message) => message.status === 'Generating')
 
   const [scroll] = useState(createScrollAreaController)
 
@@ -50,6 +52,7 @@ function ChatHistory({ chatId }: { chatId: string }) {
               chatId={chatId}
               message={message}
               fallbackAssistantName={fallbackAssistantName}
+              generating={generating}
             />
           ))}
           <div className="message-feed__end" />

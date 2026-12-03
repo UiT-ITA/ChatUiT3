@@ -321,6 +321,114 @@ public class ChatsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Answers a message again: a user message, or the user message before an assistant message. The later messages are deleted.</summary>
+    [HttpPost("{chatId}/messages/{messageId}/retry")]
+    public async Task<ActionResult<object>> RetryMessage(string chatId, string messageId, [FromBody] RetryMessageDto request)
+    {
+        try
+        {
+            var userId = GetCurrentUserId();
+
+            if (!await CanUseAssistantAsync(request.AssistantId))
+            {
+                return Forbid();
+            }
+
+            var promptUser = await _assistantService.GetPromptUserContextAsync(_userService.GetUserIdentity(User));
+            var outcome = await _chatService.RetryAsync(userId, chatId, messageId, request.AssistantId, promptUser, BuildToolSession(request.ClientTools, request.TimeZone));
+            if (MessageActionError(outcome) is { } error)
+            {
+                return error;
+            }
+
+            await _hubContext.Clients.Group(userId).ChatUpdated(chatId);
+            return Ok(new { success = true });
+        }
+        catch (ToolArgumentException ex)
+        {
+            return ApiErrors.BadRequest(ErrorCodes.ClientToolsInvalid, ex.Message, new { error = "invalid_client_tools" });
+        }
+    }
+
+    /// <summary>
+    /// Changes the text and files of a user message, deletes the later messages and answers it
+    /// again. New files are uploaded first to a created message, which is deleted.
+    /// </summary>
+    [HttpPost("{chatId}/messages/{messageId}/edit")]
+    public async Task<ActionResult<object>> EditMessage(string chatId, string messageId, [FromBody] EditMessageDto request)
+    {
+        try
+        {
+            var userId = GetCurrentUserId();
+
+            request.FileIds ??= new List<string>();
+            if (string.IsNullOrWhiteSpace(request.Content) && request.FileIds.Count == 0)
+            {
+                return ApiErrors.BadRequest(ErrorCodes.EditedMessageEmpty);
+            }
+
+            if (!await CanUseAssistantAsync(request.AssistantId))
+            {
+                return Forbid();
+            }
+
+            var promptUser = await _assistantService.GetPromptUserContextAsync(_userService.GetUserIdentity(User));
+            var outcome = await _chatService.EditAsync(userId, chatId, messageId, request.Content, request.FileIds, request.UploadMessageId, request.AssistantId, promptUser, BuildToolSession(request.ClientTools, request.TimeZone));
+            if (MessageActionError(outcome) is { } error)
+            {
+                return error;
+            }
+
+            await _hubContext.Clients.Group(userId).ChatUpdated(chatId);
+            return Ok(new { success = true });
+        }
+        catch (ToolArgumentException ex)
+        {
+            return ApiErrors.BadRequest(ErrorCodes.ClientToolsInvalid, ex.Message, new { error = "invalid_client_tools" });
+        }
+    }
+
+    /// <summary>Creates a new chat with a copy of the messages up to and including the message. Returns the new chat's id.</summary>
+    [HttpPost("{chatId}/messages/{messageId}/branch")]
+    public async Task<ActionResult<object>> BranchChat(string chatId, string messageId)
+    {
+        var userId = GetCurrentUserId();
+
+        var chat = await _chatService.GetChatHeaderAsync(userId, chatId);
+        if (chat == null)
+        {
+            return ApiErrors.NotFound(ErrorCodes.ChatNotFound);
+        }
+
+        if (!await CanUseAssistantAsync(chat.AssistantId))
+        {
+            return Forbid();
+        }
+
+        var (outcome, branchId) = await _chatService.BranchAsync(userId, chatId, messageId);
+        if (MessageActionError(outcome) is { } error)
+        {
+            return error;
+        }
+
+        await _hubContext.Clients.Group(userId).ChatListUpdated();
+        return Ok(new { id = branchId });
+    }
+
+    /// <summary>The response refusing a retry, edit or branch, or null when it was done.</summary>
+    private static ActionResult? MessageActionError(MessageActionOutcome outcome) => outcome switch
+    {
+        MessageActionOutcome.Done => null,
+        MessageActionOutcome.ChatNotFound => ApiErrors.NotFound(ErrorCodes.ChatNotFound),
+        MessageActionOutcome.MessageNotFound => ApiErrors.NotFound(ErrorCodes.MessageNotFound),
+        MessageActionOutcome.ChatIsGenerating => ApiErrors.Conflict(ErrorCodes.ChatIsGenerating),
+        MessageActionOutcome.MessageNotEditable => ApiErrors.BadRequest(ErrorCodes.MessageNotEditable),
+        MessageActionOutcome.MessageCannotBeRetried => ApiErrors.BadRequest(ErrorCodes.MessageCannotBeRetried),
+        MessageActionOutcome.FileNotFound => ApiErrors.NotFound(ErrorCodes.ChatFileNotFound),
+        MessageActionOutcome.UploadMessageNotWaiting => ApiErrors.NotFound(ErrorCodes.MessageNotWaitingForFiles),
+        _ => throw new ArgumentOutOfRangeException(nameof(outcome))
+    };
+
     [HttpPost("{chatId}/messages/{messageId}/cancel")]
     public async Task<ActionResult<object>> CancelMessage(string chatId, string messageId)
     {

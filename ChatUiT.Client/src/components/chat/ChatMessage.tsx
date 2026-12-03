@@ -1,7 +1,9 @@
 import { useSignals } from '@preact/signals-react/runtime';
 import { Suspense, createContext, lazy, useContext, useMemo, useState, memo, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getActivitySignal, getStreamSignal } from '../../services/chatService';
+import { useNavigate } from 'react-router-dom';
+import { branchChat, editMessage, getActivitySignal, getStreamSignal, retryMessage, MessageNotSentError } from '../../services/chatService';
+import { addNotification } from '../../services/notificationService';
 import type { ChatMessageDto } from '../../types/chatModels';
 import ReactMarkdown, { type ExtraProps } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -20,6 +22,7 @@ import type { IconName } from '../common/Icon';
 import FileThumbnail from './FileThumbnail';
 import FileUploadChip from './FileUploadChip';
 import MessageActivity from './MessageActivity';
+import MessageEditor, { type EditDraft } from './MessageEditor';
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@ui-sdk/react/dialog';
 import { FilledContext } from './codeBlockFill';
 import useMediaQuery from '../../hooks/useMediaQuery';
@@ -33,6 +36,8 @@ interface ChatMessageProps {
   message: ChatMessageDto;
   /** Used only when the message has no assistant of its own. */
   fallbackAssistantName?: string;
+  /** The chat generates a response: retry, edit and branch are disabled. */
+  generating: boolean;
 }
 
 // The diagram and code renderers load on first use
@@ -243,10 +248,12 @@ const markdownComponents = {
   },
 };
 
-function ChatMessage({ chatId, message, fallbackAssistantName }: ChatMessageProps) {
+function ChatMessage({ chatId, message, fallbackAssistantName, generating }: ChatMessageProps) {
   useSignals();
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [isCopied, setIsCopied] = useState(false);
+  const [draft, setDraft] = useState<EditDraft | null>(null);
 
   const streamSignal = useMemo(() => {
     return message.status === "Generating" && !message.optimistic ? getStreamSignal(message.id, chatId) : null;
@@ -289,16 +296,47 @@ function ChatMessage({ chatId, message, fallbackAssistantName }: ChatMessageProp
     }
   };
 
-  // Retry, edit and branch do nothing yet
-  const notImplemented = () => {};
+  // The server shows why a retry or branch failed
+  const handleRetry = () => {
+    retryMessage(chatId, message.id).catch(err => console.error('Failed to retry message:', err));
+  };
+
+  const handleBranch = () => {
+    branchChat(chatId, message.id)
+      .then(branchId => navigate('/chat/' + branchId))
+      .catch(err => console.error('Failed to branch chat:', err));
+  };
+
+  // Opens the editing field with the message's text and files
+  const handleEdit = () => setDraft({ text: message.content, kept: message.files ?? [], added: [] });
+
+  // Sends the change. When it fails the editing field opens again as it was
+  const handleEditSubmit = (submitted: EditDraft) => {
+    setDraft(null);
+    editMessage(chatId, message.id, submitted.text, submitted.kept, submitted.added).catch(err => {
+      console.error('Failed to edit message:', err);
+      if (err instanceof MessageNotSentError) {
+        err.failures.forEach(failure => addNotification({ level: 'Error', message: `${failure.name}: ${failure.error}` }));
+      }
+      setDraft(submitted);
+    });
+  };
 
   // A message action: a small icon button with its name in a tooltip lined up with the message's edge
-  const action = (icon: IconName, name: string, onClick: () => void) => (
-    <IconButton key={name} icon={icon} label={t(`chat.actions.${name}`)} tooltipAlign={isUser ? 'end' : 'start'} size="small" iconSize="md" onClick={onClick} />
+  const action = (icon: IconName, name: string, onClick: () => void, disabled = false) => (
+    <IconButton key={name} icon={icon} label={t(`chat.actions.${name}`)} tooltipAlign={isUser ? 'end' : 'start'} size="small" iconSize="md" onClick={onClick} disabled={disabled} />
   );
 
   const time = new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const copyAction = action(isCopied ? 'check' : 'copy', 'copy', handleCopyMessage);
+
+  if (draft) {
+    return (
+      <div className="message message--user message--editing">
+        <MessageEditor chatId={chatId} draft={draft} disabled={generating} onCancel={() => setDraft(null)} onSubmit={handleEditSubmit} />
+      </div>
+    );
+  }
 
   // The user's message is a bubble at the right, the assistant's is plain text, a system message is a marked panel
   return (
@@ -330,8 +368,8 @@ function ChatMessage({ chatId, message, fallbackAssistantName }: ChatMessageProp
       <div className="message__toolbar">
         <div className="message__actions">
           {isUser
-            ? [action('refresh', 'retry', notImplemented), action('edit', 'edit', notImplemented), copyAction]
-            : [copyAction, ...(isSystem ? [] : [action('branch', 'branch', notImplemented), action('refresh', 'retry', notImplemented)])]}
+            ? [action('refresh', 'retry', handleRetry, generating), action('edit', 'edit', handleEdit, generating), copyAction]
+            : [copyAction, ...(isSystem ? [] : [action('branch', 'branch', handleBranch, generating), action('refresh', 'retry', handleRetry, generating)])]}
         </div>
         {isUser && <Text variant="meta" tone="muted">{time}</Text>}
       </div>

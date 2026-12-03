@@ -3,7 +3,7 @@ import type { ChatDto, ChatFileDto, ChatHeaderDto, ChatMessageDto, ChatStreamChu
 import { getClientToolDeclarations } from "./clientTools/clientToolRegistry";
 import { runWaitingClientCalls } from "./clientTools/clientToolRunner";
 import apiService, { ApiError } from "./apiService";
-import type { PendingAnswerDto, SendMessageDto } from "../types/chatModels";
+import type { EditMessageDto, PendingAnswerDto, RetryMessageDto, SendMessageDto } from "../types/chatModels";
 import { TERMINAL_TOOL_STATUSES } from "../types/chatModels";
 import { getAssistants, getAssistant } from "./assistantService";
 import { getAppDefaults } from "./appSettingsService";
@@ -82,9 +82,31 @@ async function createChat(assistantId: string): Promise<ChatDto> {
   return apiService.post<ChatDto>("/api/Chats", createChatDto);
 }
 
+/** The reply shown as generating until the server's reply arrives. */
+function buildOptimisticReply(assistantId: string, timestamp: string): ChatMessageDto {
+  return {
+    id: OPTIMISTIC_REPLY_ID,
+    role: "Assistant",
+    timestamp,
+    content: "",
+    status: "Generating",
+    files: [],
+    assistantId,
+    assistantName: getAssistant(assistantId).peek()?.name ?? "",
+    tokenCounts: {},
+    fileTokenCounts: {},
+    optimistic: true
+  };
+}
+
+/** The uploads of the files, each waiting. */
+function waitingUploads(files: ComposerFile[]): FileUpload[] {
+  return files.map(file => ({ id: file.id, name: file.file.name, status: "waiting", progress: 0 }));
+}
+
 function buildOptimisticMessages(content: string, files: ComposerFile[], assistantId: string): ChatMessageDto[] {
   const timestamp = new Date().toISOString();
-  const uploads: FileUpload[] = files.map(file => ({ id: file.id, name: file.file.name, status: "waiting", progress: 0 }));
+  const uploads = waitingUploads(files);
 
   return [
     {
@@ -101,19 +123,7 @@ function buildOptimisticMessages(content: string, files: ComposerFile[], assista
       fileTokenCounts: {},
       optimistic: true
     },
-    {
-      id: OPTIMISTIC_REPLY_ID,
-      role: "Assistant",
-      timestamp,
-      content: "",
-      status: "Generating",
-      files: [],
-      assistantId,
-      assistantName: getAssistant(assistantId).peek()?.name ?? "",
-      tokenCounts: {},
-      fileTokenCounts: {},
-      optimistic: true
-    }
+    buildOptimisticReply(assistantId, timestamp)
   ];
 }
 
@@ -138,10 +148,12 @@ function setUpload(chatId: string, fileId: string, change: Partial<FileUpload>):
 
 /**
  * Uploads the files to the message, one at a time, so the message gets them in the order they
- * were picked. Each file's progress shows on the optimistic message. Throws MessageNotSentError,
- * naming the file that failed and why, at the first one that fails.
+ * were picked. Each file's progress shows on the message that shows the uploads. Returns the ids
+ * of the stored files. Throws MessageNotSentError, naming the file that failed and why, at the
+ * first one that fails.
  */
-async function uploadFiles(chatId: string, messageId: string, files: ComposerFile[]): Promise<void> {
+async function uploadFiles(chatId: string, messageId: string, files: ComposerFile[]): Promise<string[]> {
+  const ids: string[] = [];
   for (const file of files) {
     setUpload(chatId, file.id, { status: "uploading", progress: 0 });
     try {
@@ -149,11 +161,13 @@ async function uploadFiles(chatId: string, messageId: string, files: ComposerFil
         setUpload(chatId, file.id, progress < 1 ? { status: "uploading", progress } : { status: "converting", progress: 1 });
       });
       setUpload(chatId, file.id, { status: "done", progress: 1, name: stored.sourceFilename });
+      ids.push(stored.id);
     } catch (error) {
       console.error(`Failed to upload file ${file.file.name}:`, error);
       throw new MessageNotSentError([{ name: file.file.name, error: fileErrorText(error, ErrorCode.UploadFailed, i18n.t("files.uploadFailed")) }]);
     }
   }
+  return ids;
 }
 
 /**
@@ -324,6 +338,97 @@ async function postMessage(chatId: string, content: string, files: ComposerFile[
     }
     throw error instanceof MessageNotSentError ? error : new MessageNotSentError([], { cause: error });
   }
+}
+
+/** What the server needs to answer a message again: the assistant, the client's tools and its time zone. */
+function replyRequest(): RetryMessageDto {
+  const assistantId = getCurrentAssistantId().value;
+  if (!assistantId) {
+    throw new Error("No assistant selected");
+  }
+  return {
+    assistantId,
+    clientTools: getClientToolDeclarations(),
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  };
+}
+
+/**
+ * Shows the chat up to the user message at `userIndex`, changed by `change`, with the reply as
+ * generating, until the server's chat arrives.
+ */
+function showAnswerAgain(chatId: string, userIndex: number, assistantId: string, change: (message: ChatMessageDto) => ChatMessageDto): void {
+  const chatSignal = getChat(chatId);
+  const chat = chatSignal.value;
+  if (!chat) return;
+  const kept = chat.messages.slice(0, userIndex + 1);
+  kept[userIndex] = change(kept[userIndex]);
+  chatSignal.value = { ...chat, messages: [...kept, buildOptimisticReply(assistantId, new Date().toISOString())] };
+}
+
+/** Puts back the chat as the server has it, after an answer again failed. */
+async function restoreChat(chatId: string): Promise<void> {
+  removeOptimisticMessages(chatId);
+  await invalidateChat(chatId);
+}
+
+/**
+ * Answers a message again: a user message, or the user message before an assistant message. The
+ * later messages are replaced by the new reply.
+ */
+export async function retryMessage(chatId: string, messageId: string): Promise<void> {
+  const request = replyRequest();
+  const messages = getChat(chatId).value?.messages ?? [];
+  const index = messages.findIndex(m => m.id === messageId);
+  const userIndex = messages[index]?.role === "User" ? index : messages.slice(0, Math.max(index, 0)).map(m => m.role).lastIndexOf("User");
+  if (userIndex >= 0) {
+    showAnswerAgain(chatId, userIndex, request.assistantId, message => message);
+  }
+
+  try {
+    await apiService.post(`/api/Chats/${chatId}/messages/${messageId}/retry`, request);
+  } catch (error) {
+    await restoreChat(chatId);
+    throw error;
+  }
+}
+
+/**
+ * Changes the text and files of a user message and answers it again. `keptFiles` are the files of
+ * the message it keeps, `newFiles` the files added. The new files are uploaded to a created message
+ * first, which the server deletes. Throws MessageNotSentError when the message could not be changed.
+ */
+export async function editMessage(chatId: string, messageId: string, content: string, keptFiles: ChatFileDto[], newFiles: ComposerFile[]): Promise<void> {
+  const request = replyRequest();
+  const userIndex = getChat(chatId).value?.messages.findIndex(m => m.id === messageId) ?? -1;
+  if (userIndex >= 0) {
+    showAnswerAgain(chatId, userIndex, request.assistantId, message => ({ ...message, content, files: keptFiles, uploads: waitingUploads(newFiles) }));
+  }
+
+  let uploadMessageId: string | undefined;
+  try {
+    let uploadedIds: string[] = [];
+    if (newFiles.length > 0) {
+      uploadMessageId = (await apiService.post<{ id: string }>(`/api/Chats/${chatId}/messages`, { content: "" })).id;
+      uploadedIds = await uploadFiles(chatId, uploadMessageId, newFiles);
+    }
+
+    const edit: EditMessageDto = { ...request, content, fileIds: [...keptFiles.map(file => file.id), ...uploadedIds], uploadMessageId: uploadMessageId ?? null };
+    await apiService.post(`/api/Chats/${chatId}/messages/${messageId}/edit`, edit);
+  } catch (error) {
+    if (uploadMessageId !== undefined) {
+      await apiService.delete(`/api/Chats/${chatId}/messages/${uploadMessageId}`).catch(() => {});
+    }
+    await restoreChat(chatId);
+    throw error instanceof MessageNotSentError ? error : new MessageNotSentError([], { cause: error });
+  }
+}
+
+/** Creates a new chat with a copy of the chat up to and including the message. Returns the new chat's id. */
+export async function branchChat(chatId: string, messageId: string): Promise<string> {
+  const { id } = await apiService.post<{ id: string }>(`/api/Chats/${chatId}/messages/${messageId}/branch`, {});
+  await invalidateChats();
+  return id;
 }
 
 /**

@@ -145,6 +145,15 @@ public sealed class FileService
         }
     }
 
+    /// <summary>Copies the blobs of the files from one chat to another.</summary>
+    public async Task CopyFilesAsync(string fromOwnerId, string toOwnerId, IEnumerable<ChatFile> files)
+    {
+        foreach (var file in files)
+        {
+            await _store.CopyFileAsync(fromOwnerId, toOwnerId, file.SourceFilename, CancellationToken.None);
+        }
+    }
+
     /// <summary>Deletes every blob of a chat or an assistant.</summary>
     public Task DeleteAllAsync(string ownerId) => _store.DeleteAllAsync(ownerId, CancellationToken.None);
 

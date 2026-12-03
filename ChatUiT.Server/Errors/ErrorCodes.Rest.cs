@@ -18,6 +18,11 @@ public static partial class ErrorCodes
     public static readonly ErrorCode ChatNameEmpty = new("E4016", "Chat name cannot be empty.");
     public static readonly ErrorCode ChatNameTooLong = new("E4017", "Chat name is too long.");
     public static readonly ErrorCode RedCannotBeSwitchedOff = new("E4018", "Red data cannot be switched off once allowed.");
+    public static readonly ErrorCode MessageNotFound = new("E4019", "Message not found.");
+    public static readonly ErrorCode ChatIsGenerating = new("E4020", "Wait until the response is finished.");
+    public static readonly ErrorCode MessageNotEditable = new("E4021", "Only your own messages can be edited.");
+    public static readonly ErrorCode MessageCannotBeRetried = new("E4022", "This message cannot be retried.");
+    public static readonly ErrorCode EditedMessageEmpty = new("E4023", "The message needs text or a file.");
 
     // Assistants
     public static readonly ErrorCode AssistantFileNotFound = new("E4030", "File not found.");

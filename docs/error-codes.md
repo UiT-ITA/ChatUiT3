@@ -224,6 +224,11 @@ Paths are relative to ChatUiT.Server. Error bodies are `{ "message": "<text> (E4
 | E4016 | Chat name cannot be empty. | Empty rename | Controllers/ChatsController.cs |
 | E4017 | Chat name is too long. | Rename longer than 200 characters | Controllers/ChatsController.cs |
 | E4018 | Red data cannot be switched off once allowed. | Tried to turn red off | Controllers/ChatsController.cs |
+| E4019 | Message not found. | Retry, edit or branch of a message the chat does not have | Controllers/ChatsController.cs |
+| E4020 | Wait until the response is finished. | Retry, edit or branch while the chat generates a response | Controllers/ChatsController.cs |
+| E4021 | Only your own messages can be edited. | Edit of a message that is not a user message | Controllers/ChatsController.cs |
+| E4022 | This message cannot be retried. | Retry of a message with no user message to answer | Controllers/ChatsController.cs |
+| E4023 | The message needs text or a file. | Edit that leaves the message without text and files | Controllers/ChatsController.cs |
 | E4030 | File not found. | Unknown assistant file | Controllers/AssistantsController.cs |
 | E4031 | The assistant uses tools you are not allowed to use. | Owner saved disallowed or unknown tools | Controllers/AssistantsController.cs |
 | E4032 | The assistant uses knowledge sources you are not allowed to use. | Disallowed knowledge sources | Controllers/AssistantsController.cs |

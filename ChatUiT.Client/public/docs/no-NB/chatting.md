@@ -41,8 +41,6 @@ Hold pekeren over en melding for å se knappene.
 
 - **Kopier** kopierer meldingen som formatert tekst. Tabeller og overskrifter overlever å limes inn i Word eller en e-post.
 
-> [!NOT_IMPLEMENTED]
-
 - **Prøv igjen** ber assistenten svare på nytt.
 - **Rediger** lar deg endre din egen melding og sende den igjen. Svarene etter den erstattes.
 - **Opprett gren** starter en ny samtale som begynner med samtalen fram til den meldingen.

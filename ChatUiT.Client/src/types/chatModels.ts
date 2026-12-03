@@ -280,6 +280,24 @@ export interface ChatDto extends ChatHeaderDto {
 }
 
 /** Sends a message that was created, with its files uploaded, and starts the reply. */
+/** Answers a message again. */
+export interface RetryMessageDto {
+  assistantId: string;
+  /** Client tools available for the reply. Not stored. */
+  clientTools?: ClientToolDeclarationDto[] | null;
+  /** The browser's IANA time zone, for knowledge sources that depend on "today". Not stored. */
+  timeZone?: string;
+}
+
+/** Changes the text and files of a user message and answers it again. */
+export interface EditMessageDto extends RetryMessageDto {
+  content: string;
+  /** The files the message gets, in order: its own and those uploaded to uploadMessageId. */
+  fileIds: string[];
+  /** A message created for the new files. The server deletes it. */
+  uploadMessageId: string | null;
+}
+
 export interface SendMessageDto {
   assistantId: string;
   /** Client tools available for this message. Not stored. */
