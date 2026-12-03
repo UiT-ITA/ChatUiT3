@@ -434,8 +434,8 @@ public class ChatsController : ControllerBase
     {
         var userId = GetCurrentUserId();
 
-        // False means the generation already finished (or was never this user's): the client
-        // leaves the completed message alone instead of restoring the composer.
+        // False means the generation already finished and the message did not wait (or was never this
+        // user's): the client leaves the completed message alone instead of restoring the composer.
         var (cancelled, undone) = await _chatService.CancelGenerationAsync(userId, chatId, messageId);
 
         return Ok(new { cancelled, undone });
