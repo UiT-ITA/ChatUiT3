@@ -249,6 +249,11 @@
       },
       "toolsSharingNote": "Others can only add this assistant if they are allowed to use all of its toolboxes.",
       "toolUnavailable": "No longer available to you. Untick it to save.",
+      "modelCapabilities": {
+        "context": "Context: {{value}}",
+        "output": "Output: {{value}}",
+        "knowledge": "Knowledge: {{value}}"
+      },
       "access": {
         "title": "Who may use this assistant",
         "help": "Tool policies are not enforced on system assistants. Whoever is admitted here gets every toolbox on it.",
@@ -1273,11 +1278,17 @@
     "invalidGroupIds": "One or more group ids are not valid object ids.",
     "unknownKnowledgeSources": "One or more of the selected knowledge sources do not exist.",
     "courseVersionChanged": "The course has a new version. Reload the course and take the test again.",
+    "trainingRequired": "The mandatory training must be completed first.",
     "realtimeNoToken": "Could not connect to the server because you are not signed in.",
     "realtimeConnectionFailed": "Could not open the live connection to the server.",
     "signInFailed": "Sign-in failed.",
     "trainingStatusFailed": "Your training status could not be loaded.",
-    "network": "Network error. Check your connection and try again."
+    "network": "Network error. Check your connection and try again.",
+    "unauthorized": "You are not authorized to perform this action.",
+    "notFound": "Resource not found.",
+    "rateLimited": "Rate limit reached. Please try again.",
+    "serverError": "Internal server error. Please try again.",
+    "requestFailed": "Request failed ({{status}})."
   },
   "datePicker": {
     "open": "Choose date",

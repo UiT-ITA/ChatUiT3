@@ -1,6 +1,6 @@
 ## The message box
 
-![Replace with screenshot featuring the composer with the assistant button, the paperclip, the character counter and the send button](placeholder)
+![The composer with the assistant button, the paperclip, the character counter and the send button](/docs/en-US/images/composer.png)
 
 - `Enter` sends. `Shift + Enter` makes a new line.
 - The paperclip attaches files. See [Working with files](/help/files).
@@ -21,7 +21,7 @@ Answers are formatted as they arrive:
 
 Links in an answer open in a new tab.
 
-![Replace with screenshot featuring an answer with a table, a code block and a rendered diagram](placeholder)
+![An answer with a table, a code block and a rendered diagram](/docs/en-US/images/answer-formatting.png)
 
 ## The activity line
 
@@ -33,7 +33,7 @@ Click the line to expand it. You see the model, the reasoning effort, the model'
 >
 > When an answer surprises you, open the activity line first. The thinking text usually shows which assumption the model made.
 
-![Replace with screenshot featuring an expanded activity panel with thinking text and a tool call](placeholder)
+![An expanded activity panel with thinking text and a tool call](/docs/en-US/images/activity-panel.png)
 
 ## Message actions
 

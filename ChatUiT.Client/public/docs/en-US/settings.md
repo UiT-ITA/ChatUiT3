@@ -2,11 +2,11 @@ Open **Settings** from the rail or from your profile menu.
 
 > [!NOTE]
 >
-> Settings are stored in this browser, so they do not follow you to another computer.
+> Name, Job Role, Answer preferences, Chat Retention Period and Auto-delete old chats are stored with your account and follow you to another computer. The other settings are stored in this browser.
 
 ## Appearance
 
-![Replace with screenshot featuring the Appearance tab with theme and colour mode cards](placeholder)
+![The Appearance tab with theme and colour mode cards](/docs/en-US/images/settings-appearance.png)
 
 - **Theme**: Blue, in UiT's colours, or Grey.
 - **Colour mode**: Light, Dark, or Follow system. The sun and moon button in the rail switches between light and dark directly.
@@ -17,14 +17,8 @@ Open **Settings** from the rail or from your profile menu.
 
 - **Name**: what the welcome screen greets you with. Leave it empty to use the name from your UiT account.
 
-> [!NOT_IMPLEMENTED]
-
-The rest of the tab tells every assistant a little about you, so you do not have to repeat it in each chat:
-
-- **Job role**, so answers fit your field and level.
-- **Response style**: Creative, Balanced or Precise.
-- **Response length**: Short, Medium or Long.
-- **Custom instructions**: anything else the assistant should keep in mind, such as the language you want answers in.
+- **Job Role**: your position, such as teacher or student. An assistant with **Include basic info about you** ticked gets your name, job role and email address.
+- **Answer preferences**: how you want answers, such as short and concise or in a given language. An assistant with **Include your answer preferences** ticked gets this text.
 
 ## Data control
 

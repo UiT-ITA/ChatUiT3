@@ -3,6 +3,7 @@ import { useSignals } from '@preact/signals-react/runtime';
 import { useTranslation } from 'react-i18next';
 import { sendMessage, sendNewChatMessage, deleteChat, getCurrentChatId, getCurrentAssistantId, getChat, cancelGeneration, forgetChat, MessageNotSentError } from '../../services/chatService';
 import { removeCachedChat } from '../../hooks/useChatCache';
+import { getRunningClientToolMessageIds } from '../../services/clientTools/clientToolRunner';
 import AssistantSelector from './AssistantSelector';
 import { parseRoute } from '../../utils/routes';
 import ChatClassification from './ChatClassification';
@@ -58,9 +59,11 @@ export default function ChatInput() {
   const currentAssistantId = getCurrentAssistantId();
   const chatId = getCurrentChatId().value;
 
-  // The assistant message the server marked Generating
+  // The assistant message the server marked Generating, or that waits on a client tool call running in this tab
   const chat = chatId !== undefined ? getChat(chatId).value : undefined;
-  const generatingMessage = chat?.messages.find(m => m.role === 'Assistant' && m.status === 'Generating');
+  const runningClientToolMessageIds = getRunningClientToolMessageIds().value;
+  const generatingMessage = chat?.messages.find(m => m.role === 'Assistant'
+    && (m.status === 'Generating' || (m.status === 'AwaitingUser' && runningClientToolMessageIds.has(m.id))));
   const isGenerating = generatingMessage !== undefined;
   const dock = useInteractionDock(chatId);
 

@@ -43,6 +43,7 @@ Paths are relative to ChatUiT.Client/src. Server texts that already carry a code
 | E1013 | One or more group ids are not valid object ids. | Legacy `invalid_group_ids` | services/apiService.ts |
 | E1014 | One or more of the selected knowledge sources do not exist. | Legacy `unknown_knowledge_sources` | services/apiService.ts |
 | E1015 | The course has a new version. Reload the course and take the test again. | Legacy `course_version_changed` with no message | services/apiService.ts |
+| E1016 | The mandatory training must be completed first. | A change request made before the training status said the training is passed | services/apiService.ts |
 | E1020 | Could not connect to the server because you are not signed in. | No access token for the SignalR hub | services/signalrService.ts |
 | E1021 | Could not open the live connection to the server. | SignalR start failed or disconnected | services/signalrService.ts, contexts/AuthContext.tsx |
 | E1022 | Sign-in failed. | Teams sign-in error on the start screen | contexts/AuthContext.tsx |
@@ -359,7 +360,7 @@ Paths are relative to ChatUiT.Server. Where a site has its own detailed text (fo
 | E5116 | The PowerPoint presentation could not be opened. | The pptx cannot be opened | Services/Files/Converters/PptxConverter.cs |
 | E5117 | The Excel workbook could not be opened. | The xlsx cannot be opened | Services/Files/Converters/XlsxConverter.cs |
 | E5130 | The message is not waiting for files. | A file is uploaded to, or a send names, a message that does not exist or is already sent | Services/Files/FileService.cs, Controllers/ChatsController.cs |
-| E5131 | Preview is not available for this file. | Switched off in stage 1. Original requested for a file stored in Cosmos that is neither only text nor one image | Services/Files/FileService.cs |
+| E5131 | Preview is not available for this file. | The original of the file is missing from Blob Storage when it is opened for a preview or a download (404) | Services/Files/FileService.cs |
 
 ## E5500–E5799 Files in the web client
 
@@ -370,7 +371,7 @@ Paths are relative to ChatUiT.Client/src.
 | E5500 | File type not supported | Attached file fails the type check | components/chat/ChatInput.tsx, components/assistants/KnowledgeFileList.tsx |
 | E5580 | The file is larger than 100 MB. | Attached file over the size limit, refused before upload | components/chat/ChatInput.tsx, components/assistants/KnowledgeFileList.tsx |
 | E5581 | The file could not be uploaded. | Upload failed with no coded error | services/chatService.ts, components/assistants/AssistantForm.tsx |
-| E5582 | The file could not be loaded. | Switched off in stage 1. The original could not be fetched for a preview, with no coded error | components/chat/OriginalFilePreviewModal.tsx |
+| E5582 | The file could not be loaded. | The original could not be fetched for a preview or a download, with no coded error | components/chat/FilePreviewModal.tsx, components/chat/useFilePreview.tsx |
 
 ## E5800–E5999 File import in the Office add-in
 

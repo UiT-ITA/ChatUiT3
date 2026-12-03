@@ -1,3 +1,4 @@
+import { signal, type Signal } from "@preact/signals-react";
 import type { ActivityEntryDto, ChatDto, ToolPreviewDto } from "../../types/chatModels";
 import { respondToToolCall } from "../chatService";
 import { getClientTool } from "./clientToolRegistry";
@@ -6,10 +7,26 @@ import { trackError } from "../telemetryService";
 /** The calls running in this tab, by tool call id, with the message they belong to. */
 const inFlight = new Map<string, { messageId: string; controller: AbortController }>();
 
+/** The ids of the messages with calls running in this tab. */
+const runningMessageIds = signal<ReadonlySet<string>>(new Set());
+
+function updateRunningMessageIds(): void {
+  runningMessageIds.value = new Set(Array.from(inFlight.values(), call => call.messageId));
+}
+
+/** The ids of the messages with client tool calls running in this tab. */
+export function getRunningClientToolMessageIds(): Signal<ReadonlySet<string>> {
+  return runningMessageIds;
+}
+
+/** The ids of the calls aborted in this tab. They are not run again. */
+const abortedCallIds = new Set<string>();
+
 /** Aborts the running calls of a message, or every running call when no message is given. */
 export function abortClientToolCalls(messageId?: string): void {
-  for (const call of inFlight.values()) {
+  for (const [toolCallId, call] of inFlight) {
     if (messageId === undefined || call.messageId === messageId) {
+      abortedCallIds.add(toolCallId);
       call.controller.abort();
     }
   }
@@ -75,18 +92,19 @@ export function runWaitingClientCalls(chat: ChatDto): void {
 
 /**
  * Runs a client tool a message waits on and posts the result. A tool this tab does not know is
- * left alone: another client type may own it. A call already running in this tab is not run again.
- * A call that is aborted while it runs posts nothing.
+ * left alone: another client type may own it. A call already running in this tab, or aborted in
+ * it, is not run again. A call that is aborted while it runs posts nothing.
  */
 export async function runClientToolCall(chatId: string, messageId: string, entry: ActivityEntryDto): Promise<void> {
   const toolCallId = entry.toolCallId;
   const tool = entry.toolName ? getClientTool(entry.toolName) : undefined;
-  if (!toolCallId || !tool || inFlight.has(toolCallId)) {
+  if (!toolCallId || !tool || inFlight.has(toolCallId) || abortedCallIds.has(toolCallId)) {
     return;
   }
 
   const controller = new AbortController();
   inFlight.set(toolCallId, { messageId, controller });
+  updateRunningMessageIds();
   let result: string;
   let isError = false;
 
@@ -118,5 +136,6 @@ export async function runClientToolCall(chatId: string, messageId: string, entry
     console.error(`Failed to deliver client tool result for ${toolCallId}:`, error);
   } finally {
     inFlight.delete(toolCallId);
+    updateRunningMessageIds();
   }
 }

@@ -214,6 +214,25 @@ app.Use(async (context, next) =>
     await next();
 });
 
+// Marks the web app's hashed build files under /assets as cacheable for a year without revalidation.
+// Only paths with a file extension: the index.html fallback serves extensionless paths.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/assets") && Path.HasExtension(context.Request.Path.Value))
+    {
+        context.Response.OnStarting(() =>
+        {
+            if (context.Response.StatusCode is StatusCodes.Status200OK or StatusCodes.Status304NotModified)
+            {
+                context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            }
+            return Task.CompletedTask;
+        });
+    }
+
+    await next();
+});
+
 app.UseDefaultFiles();
 app.MapStaticAssets();
 

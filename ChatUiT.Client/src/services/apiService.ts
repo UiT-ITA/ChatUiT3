@@ -4,6 +4,7 @@ import type { NotifyLevel } from "../types/notification";
 import { telemetryHeaders, trackError } from "./telemetryService";
 import i18n from "i18next";
 import { CodedError, ErrorCode, formatError } from "../errors/errorCodes";
+import { isTrainingPassedOnceKnown, whenTrainingPassed } from "./trainingGate";
 
 // const API_BASE_URL = "https://localhost:7254";
 const API_BASE_URL = "";
@@ -24,6 +25,12 @@ export class ApiError extends Error {
   }
 }
 
+/** The endpoints the server serves before the mandatory training is passed. Other requests go through the training gate. */
+const WITHOUT_TRAINING = ["/api/users/me/training", "/api/app-settings"];
+
+/** How long a request without a token waits for a started sign-in redirect to leave the page before it fails. */
+const REDIRECT_WAIT_MS = 10_000;
+
 /** The header that carries the reference of the request. */
 const REF_HEADER = "X-ChatUiT-Ref";
 
@@ -42,13 +49,13 @@ const LEGACY_ERRORS: Record<string, { code: ErrorCode; key: string }> = {
 
 /** The client code and text for a status the server sent no message for. */
 function statusFallback(status: number): { code: ErrorCode; text: string } {
-  if (status === 401) return { code: ErrorCode.Unauthorized, text: "You are not authorized to perform this action." };
-  if (status === 403) return { code: ErrorCode.Forbidden, text: "You are not authorized to perform this action." };
-  if (status === 404) return { code: ErrorCode.NotFound, text: "Resource not found." };
+  if (status === 401) return { code: ErrorCode.Unauthorized, text: i18n.t("errors.unauthorized") };
+  if (status === 403) return { code: ErrorCode.Forbidden, text: i18n.t("errors.unauthorized") };
+  if (status === 404) return { code: ErrorCode.NotFound, text: i18n.t("errors.notFound") };
   if (status === 413) return { code: ErrorCode.TooLarge, text: i18n.t("errors.tooLarge") };
-  if (status === 429) return { code: ErrorCode.RateLimited, text: "Rate limit reached. Please try again." };
-  if (status >= 500) return { code: ErrorCode.ServerError, text: "Internal server error. Please try again." };
-  return { code: ErrorCode.RequestFailed, text: `Request failed (${status}).` };
+  if (status === 429) return { code: ErrorCode.RateLimited, text: i18n.t("errors.rateLimited") };
+  if (status >= 500) return { code: ErrorCode.ServerError, text: i18n.t("errors.serverError") };
+  return { code: ErrorCode.RequestFailed, text: i18n.t("errors.requestFailed", { status }) };
 }
 
 /**
@@ -61,6 +68,15 @@ async function send(
   accept: string,
   quiet = false
 ): Promise<Response> {
+  // Reads wait until the training is passed. Changes wait for the training status, and fail without a passed training.
+  if (!WITHOUT_TRAINING.some(path => endpoint.startsWith(path))) {
+    if ((options.method ?? "GET").toUpperCase() === "GET") {
+      await whenTrainingPassed();
+    } else if (!(await isTrainingPassedOnceKnown())) {
+      throw new CodedError(ErrorCode.TrainingRequired, i18n.t("errors.trainingRequired"));
+    }
+  }
+
   const token = await authService.getAccessToken();
 
   const headers = new Headers(options.headers);
@@ -76,6 +92,13 @@ async function send(
     headers.set("Authorization", `Bearer ${token}`);
   } else if (!authService.isAuthenticated()) {
     throw new CodedError(ErrorCode.NotSignedIn, i18n.t("errors.notSignedIn"));
+  } else {
+    // No token for a signed-in account: a sign-in redirect has started. The request waits for the page to leave,
+    // and fails with a toast if the page is still here after REDIRECT_WAIT_MS.
+    await new Promise(resolve => setTimeout(resolve, REDIRECT_WAIT_MS));
+    const notSignedIn = new CodedError(ErrorCode.NotSignedIn, i18n.t("errors.notSignedIn"));
+    addNotification({ level: "Warning", message: notSignedIn.displayMessage });
+    throw notSignedIn;
   }
 
   let response: Response;

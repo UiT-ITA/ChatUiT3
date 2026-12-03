@@ -51,6 +51,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         role.toLowerCase() === 'administrator'
       );
       setIsAdmin(hasAdminRole);
+      setIsInitializing(false);
 
       try {
         await loadTrainingStatus();
@@ -58,7 +59,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         console.warn('Failed to load the training status:', statusError);
         setInitError(errorText(statusError, ErrorCode.TrainingStatusFailed, i18n.t('errors.trainingStatusFailed')));
       }
-      setIsInitializing(false);
     };
 
     initializeApp();

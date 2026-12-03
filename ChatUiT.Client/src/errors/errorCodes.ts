@@ -20,6 +20,7 @@ export const ErrorCode = {
   InvalidGroupIds: 'E1013',
   UnknownKnowledgeSources: 'E1014',
   CourseVersionChanged: 'E1015',
+  TrainingRequired: 'E1016',
 
   // Starting the app
   RealtimeNoToken: 'E1020',

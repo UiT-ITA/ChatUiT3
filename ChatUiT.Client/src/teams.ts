@@ -1,5 +1,3 @@
-import { app } from '@microsoft/teams-js'
-
 const TEAMS_LAUNCH_KEY = 'chatuit.teamsLaunch'
 
 /**
@@ -26,8 +24,12 @@ export function clearTeamsLaunch(): void {
   }
 }
 
-/** Connects to Teams, which also sets up the nested app authentication bridge, and returns the signed-in user's login hint. */
+/**
+ * Loads the Teams library, connects to Teams, which also sets up the nested app authentication bridge,
+ * and returns the signed-in user's login hint.
+ */
 export async function initializeTeams(): Promise<string | undefined> {
+  const { app } = await import('@microsoft/teams-js')
   await app.initialize()
   const context = await app.getContext()
   return context.user?.loginHint || context.user?.userPrincipalName || undefined

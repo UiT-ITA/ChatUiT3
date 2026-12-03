@@ -249,6 +249,11 @@
       },
       "toolsSharingNote": "Andre kan bare legge til denne assistenten hvis de har lov til å bruke alle verktøykassene den har.",
       "toolUnavailable": "Ikke lenger tilgjengelig for deg. Fjern haken for å lagre.",
+      "modelCapabilities": {
+        "context": "Kontekst: {{value}}",
+        "output": "Utdata: {{value}}",
+        "knowledge": "Kunnskap: {{value}}"
+      },
       "access": {
         "title": "Hvem kan bruke denne assistenten",
         "help": "Verktøypolicyer håndheves ikke på systemassistenter. Alle som slippes inn her får alle verktøykassene den har.",
@@ -1273,11 +1278,17 @@
     "invalidGroupIds": "Én eller flere gruppe-id-er er ikke gyldige objekt-id-er.",
     "unknownKnowledgeSources": "Én eller flere av de valgte kunnskapskildene finnes ikke.",
     "courseVersionChanged": "Kurset har en ny versjon. Last inn kurset på nytt og ta testen igjen.",
+    "trainingRequired": "Den obligatoriske opplæringen må fullføres først.",
     "realtimeNoToken": "Kunne ikke koble til serveren fordi du ikke er logget inn.",
     "realtimeConnectionFailed": "Kunne ikke åpne direkteforbindelsen til serveren.",
     "signInFailed": "Innloggingen mislyktes.",
     "trainingStatusFailed": "Opplæringsstatusen din kunne ikke lastes.",
-    "network": "Nettverksfeil. Sjekk tilkoblingen og prøv igjen."
+    "network": "Nettverksfeil. Sjekk tilkoblingen og prøv igjen.",
+    "unauthorized": "Du har ikke tilgang til å utføre denne handlingen.",
+    "notFound": "Fant ikke ressursen.",
+    "rateLimited": "Grensen for antall forespørsler er nådd. Prøv igjen.",
+    "serverError": "Intern serverfeil. Prøv igjen.",
+    "requestFailed": "Forespørselen mislyktes ({{status}})."
   },
   "datePicker": {
     "open": "Velg dato",
