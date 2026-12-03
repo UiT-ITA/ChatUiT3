@@ -284,11 +284,28 @@ public sealed class ResponseObject
 
     public List<ResponseItem> Output { get; set; } = new();
 
-    /// <summary>Always null: the providers do not report token usage.</summary>
-    public object? Usage { get; set; }
+    /// <summary>The tokens of every model turn of the response. Null until the response completes.</summary>
+    public ResponseUsage? Usage { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ResponseError? Error { get; set; }
+}
+
+/// <summary>Token counts in the OpenAI format. <see cref="InputTokens"/> includes the cached input.</summary>
+public sealed class ResponseUsage
+{
+    public long InputTokens { get; set; }
+
+    public InputTokensDetails InputTokensDetails { get; set; } = new();
+
+    public long OutputTokens { get; set; }
+
+    public long TotalTokens { get; set; }
+}
+
+public sealed class InputTokensDetails
+{
+    public long CachedTokens { get; set; }
 }
 
 public sealed class ResponseError
