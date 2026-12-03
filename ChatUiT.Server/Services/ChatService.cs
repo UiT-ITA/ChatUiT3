@@ -1057,12 +1057,13 @@ public partial class ChatService : IChatService
 
     public async Task<(bool Cancelled, bool Undone)> CancelGenerationAsync(string userId, string chatId, string messageId)
     {
-        if (_streamingService.TryCancelGeneration(userId, messageId, out var undoesSend))
+        if (await CloseWaitingMessageAsync(userId, chatId, messageId))
         {
-            return (true, undoesSend);
+            return (true, false);
         }
 
-        return (await CloseWaitingMessageAsync(userId, chatId, messageId), false);
+        var cancelled = _streamingService.TryCancelGeneration(userId, messageId, out var undoesSend);
+        return (cancelled, cancelled && undoesSend);
     }
 
     /// <summary>Leaves the calls of a message that waits on the user not answered. False when the message does not wait.</summary>

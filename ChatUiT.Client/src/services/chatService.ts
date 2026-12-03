@@ -447,15 +447,16 @@ export async function branchChat(chatId: string, messageId: string): Promise<str
  * on the user is closed and keeps what it had: the server no longer waits on its calls.
  *
  * `cancelled` is false when the generation had already finished: leave the chat alone.
- * The client tool calls running for the message are aborted.
+ * The client tool calls running for the message are aborted once the server has answered. When
+ * the request fails they keep running.
  */
 export async function cancelGeneration(chatId: string, messageId: string): Promise<{ cancelled: boolean; undone: boolean }> {
-  abortClientToolCalls(messageId);
   try {
     const response = await apiService.post<{ cancelled: boolean; undone: boolean }>(
       `/api/Chats/${chatId}/messages/${messageId}/cancel`,
       {}
     );
+    abortClientToolCalls(messageId);
     return { cancelled: response?.cancelled === true, undone: response?.undone === true };
   } catch (error) {
     console.error(`Error cancelling generation for message ${messageId}:`, error);
