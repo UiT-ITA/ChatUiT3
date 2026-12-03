@@ -585,10 +585,7 @@
     },
     "endpointType": {
       "AzureOpenAI": "Azure OpenAI",
-      "OpenAI": "OpenAI",
       "Anthropic": "Anthropic",
-      "LlamaCpp": "Llama.cpp",
-      "Other": "Other",
       "MicrosoftFoundry": "Microsoft Foundry"
     },
     "apiProtocol": {

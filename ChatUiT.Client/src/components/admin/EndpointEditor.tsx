@@ -20,7 +20,7 @@ import Box from '../common/Box';
 import Text from '../common/Text';
 import { ErrorCode, formatError } from '../../errors/errorCodes';
 
-const PROVIDERS: EndpointType[] = ['AzureOpenAI', 'MicrosoftFoundry', 'Anthropic', 'OpenAI', 'LlamaCpp', 'Other'];
+const PROVIDERS: EndpointType[] = ['AzureOpenAI', 'MicrosoftFoundry', 'Anthropic'];
 /** The endpoint types that accept the app's Entra identity. */
 const MANAGED_IDENTITY_PROVIDERS: EndpointType[] = ['AzureOpenAI', 'MicrosoftFoundry'];
 const AUTH_METHODS: EndpointAuthMethod[] = ['ApiKey', 'ManagedIdentity'];

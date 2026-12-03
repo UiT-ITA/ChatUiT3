@@ -3,7 +3,7 @@ import type { DataClassification, ImageApi, ImageModelCapabilities } from './mod
 import type { IconName } from '../components/common/Icon';
 
 /** Where an endpoint points (the host). The host decides which protocols it serves and on what path. */
-export type EndpointType = 'AzureOpenAI' | 'OpenAI' | 'Anthropic' | 'LlamaCpp' | 'Other' | 'MicrosoftFoundry';
+export type EndpointType = 'AzureOpenAI' | 'Anthropic' | 'MicrosoftFoundry';
 
 /** The wire protocol a model answers on. A property of the model: one Foundry endpoint serves all three. */
 export type ApiProtocol = 'OpenAiChatCompletions' | 'OpenAiResponses' | 'AnthropicMessages';
