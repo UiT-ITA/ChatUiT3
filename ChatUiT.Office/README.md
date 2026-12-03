@@ -4,7 +4,7 @@ The ChatUiT assistant as a task pane in Word, Excel, PowerPoint and Outlook on W
 
 ## Layout
 
-- `src/chat/` has the conversation engine and the chat UI. It uses no host API (enforced by lint), so the Teams side panel can reuse it later.
+- `src/chat/` has the conversation engine and the chat UI. It uses no host API (enforced by lint), so the Teams side panel can reuse it.
 - `src/office/` has everything that uses Office.js:
   - `taskpane/` is the one page every Office app loads.
   - `hosts.ts` picks the app and checks its API sets.
@@ -40,3 +40,5 @@ The ChatUiT server serves the add-in under `/office/`. `dotnet publish` of `Chat
 Upload `office.xml` and `outlook.xml` once in the Microsoft 365 admin center under Integrated apps. After that, a deploy reaches users without a new upload. Only manifest changes need one.
 
 The prod host is set in `environments.js`. Changing it changes the manifests, so they must be uploaded again.
+
+`npm run build` also writes `dist/office/chatuit-teams.zip`, the Teams app package. It holds `manifests/teams/manifest.json` with the prod values and the two icons. Upload it once in the Teams admin center under Teams apps > Manage apps > Upload new app. The Teams app loads the ChatUiT web app and the meeting side panel from the server, so a deploy reaches users without a new upload. Only changes in `manifests/teams/` or in the prod `addinUrl`, `appUrl`, `teamsId` or `displayName` in `environments.js` need one. Raise `version` in `manifest.json` first, because the manifest schema says that changes to the manifest should cause a version change. Upload the new package from the app's details page in Teams apps > Manage apps with Upload file.
