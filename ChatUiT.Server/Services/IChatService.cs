@@ -59,7 +59,7 @@ public interface IChatService
 
     /// <summary>
     /// A new chat with a copy of the messages up to and including the message, with their files. It is
-    /// red when the chat is red, and is named after the chat with the first free number, " (2)" and up.
+    /// red when the chat is red, and is named by <see cref="ChatService.BranchName"/>.
     /// </summary>
     Task<(MessageActionOutcome Outcome, string? ChatId)> BranchAsync(string userId, string chatId, string messageId);
 
