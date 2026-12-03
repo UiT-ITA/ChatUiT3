@@ -308,16 +308,7 @@ Adding an agent:
    `AddM365Agents`), and `services.AddInternalAgentTool<MyAgent>()` if assistants or other agents should call it.
 4. Set its model under Admin > Internal agents.
 
-## Entra ID checklist (TODO outside the code)
+## Scale-out
 
-- **Client secret or certificate** on the API app registration, in user secrets as `EntraId:ClientSecret`.
-  On-Behalf-Of needs it; without it every tool with `RequiredScopes` reports consent required forever.
-- **Graph delegated permissions** on the same registration for whatever scopes future tools declare in
-  `RequiredScopes`. The SPA and the API share one registration, so consent granted in the browser covers the exchange.
-- **Groups claim**: in Token configuration add the `groups` claim for access tokens, and choose
-  "Groups assigned to the application". Users are in many groups; the unrestricted claim overflows at about 200
-  and Entra then sends an overage marker instead, which the server treats as no groups.
-- **Assign groups** to the enterprise application, then paste each group's object id into the tool's policy in the
-  admin page.
 - Scale-out note: the token cache, live streams and the lock that orders answers to one message are in-process. A
   second server instance needs a distributed cache and a backplane.

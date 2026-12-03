@@ -56,6 +56,52 @@ ChatUiT is UiT's AI chat service. Users sign in with their UiT account and chat 
 
 Secrets are kept in .NET user secrets locally. Models and endpoints are stored in the database and managed on the admin pages.
 
+### Entra ID checklist
+
+- **Client secret or certificate** on the API app registration. A secret goes in user secrets as
+  `EntraId:ClientSecret`, a certificate as `EntraId:ClientCertificates`.
+  On-Behalf-Of needs it; without it every tool with `RequiredScopes` reports consent required forever.
+- **Graph delegated permissions** on the same registration. The SPA and the API share one registration, so consent
+  granted in the browser covers the exchange. The scopes are declared in
+  `ChatUiT.Server/Services/Agents/M365/M365Scopes.cs`. A `_write` toolbox is the Write child of the toolbox with the
+  same name.
+  - `User.Read`: `m365_people`, `teams_write`, and the knowledge source `m365_unread_chats`
+  - `User.ReadBasic.All`: `m365_people`, `outlook_mail_write`, `outlook_calendar_write`, `teams_write`, `files_write`, `tasks_write`
+  - `People.Read`: `m365_people`, `outlook_mail_write`, `outlook_calendar_write`, `teams_write`, `files_write`, `tasks_write`
+  - `Contacts.Read`: `m365_people`, `outlook_mail_write`, `outlook_calendar_write`, `teams_write`, `files_write`, `tasks_write`
+  - `Presence.Read.All`: `m365_people`
+  - `Calendars.Read`: `outlook_calendar`, and the knowledge source `m365_today_schedule`
+  - `Calendars.Read.Shared`: `outlook_calendar`
+  - `Calendars.ReadWrite`: `outlook_calendar_write`
+  - `Chat.ReadBasic`: `outlook_calendar`, `teams`, `teams_write`
+  - `Chat.Read`: `teams`, and the knowledge source `m365_unread_chats`
+  - `Chat.Create`: `teams_write`
+  - `ChatMessage.Send`: `teams_write`
+  - `Team.ReadBasic.All`: `teams`, `teams_write`
+  - `Channel.ReadBasic.All`: `teams`, `teams_write`
+  - `ChannelMessage.Read.All`: `teams`, `teams_write`
+  - `ChannelMessage.Send`: `teams_write`
+  - `Files.ReadWrite.All`: `files`, `files_write`, `outlook_mail_write`
+  - `Sites.Read.All`: `files`, `onenote`
+  - `Mail.Read`: `outlook_mail`, and the knowledge source `m365_recent_mail`
+  - `Mail.Read.Shared`: `outlook_mail`
+  - `Mail.ReadWrite`: `outlook_mail_write`
+  - `Mail.Send`: `outlook_mail_write`
+  - `OnlineMeetings.Read`: `outlook_calendar`
+  - `OnlineMeetingTranscript.Read.All`: `outlook_calendar`
+  - `OnlineMeetingArtifact.Read.All`: `outlook_calendar`
+  - `Tasks.ReadWrite`: `tasks`, `tasks_write`, and the knowledge sources `m365_todo_tasks` and `m365_planner_tasks`
+  - `Notes.Read.All`: `onenote`
+  - `Notes.ReadWrite.All`: `onenote_write`
+- **Graph application permission** `Group.ReadBasic.All` on the same registration, with admin consent. The group
+  picker on the admin pages looks up groups with the API's own identity in
+  `ChatUiT.Server/Services/Directory/GroupDirectoryService.cs`.
+- **Groups claim**: in Token configuration add the `groups` claim for access tokens, and choose
+  "Groups assigned to the application". Users are in many groups; the unrestricted claim overflows at about 200
+  and Entra then sends an overage marker instead, which the server treats as no groups.
+- **Assign groups** to the enterprise application, then paste each group's object id into the tool's policy in the
+  admin page.
+
 ## Run locally
 
 Install the web app's npm packages once:
@@ -122,7 +168,7 @@ The Office add-in manifests are uploaded once in the Microsoft 365 admin center,
 
 ## Documentation
 
-- [docs/tools.md](docs/tools.md): tools, agents, access control and the Entra ID setup.
+- [docs/tools.md](docs/tools.md): tools, agents and access control.
 - [docs/error-codes.md](docs/error-codes.md): error codes and how to find a request in Application Insights.
 - [docs/design-system.md](docs/design-system.md): design rules for the web app.
 - `ChatUiT.Client/public/docs/`: the user help pages shown in the app.

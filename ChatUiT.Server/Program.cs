@@ -71,7 +71,7 @@ builder.Services.AddAuthorization();
 // EnableTokenAcquisitionToCallDownstreamApi turns on On-Behalf-Of: tools that need Microsoft
 // Graph exchange the caller's token for a downstream one. It needs EntraId:ClientSecret (or
 // ClientCertificates) in user secrets, and the Graph delegated permissions on the app
-// registration. See docs/tools.md.
+// registration. See README.md.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("EntraId"))
     .EnableTokenAcquisitionToCallDownstreamApi()
