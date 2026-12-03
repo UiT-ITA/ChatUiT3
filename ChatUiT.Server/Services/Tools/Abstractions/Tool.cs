@@ -27,8 +27,6 @@ public abstract class Tool<TArgs> : ITool where TArgs : class
 
     public virtual ToolAccessPolicy DefaultPolicy => ToolAccessPolicy.Everyone;
 
-    public virtual IReadOnlyList<string> LegacyIds => [];
-
     public virtual IReadOnlyList<string> RequiredScopes => [];
 
     public JsonObject ParametersSchema => _schema ??= ToolSchema.For<TArgs>();

@@ -29,14 +29,12 @@ public sealed partial class ToolRegistry : IToolRegistry
     private static partial Regex ResponsesFunctionNamePattern();
 
     private readonly Dictionary<string, ITool> _byId;
-    private readonly Dictionary<string, ITool> _byAnyId;
     private readonly ToolOptions _options;
 
     public ToolRegistry(IEnumerable<ITool> tools, IOptions<ToolOptions> options)
     {
         _options = options.Value;
         _byId = new Dictionary<string, ITool>(StringComparer.Ordinal);
-        _byAnyId = new Dictionary<string, ITool>(StringComparer.Ordinal);
 
         foreach (var tool in tools)
         {
@@ -50,15 +48,6 @@ public sealed partial class ToolRegistry : IToolRegistry
             {
                 throw new InvalidOperationException($"Tool id '{tool.Id}' is registered twice.");
             }
-
-            _byAnyId[tool.Id] = tool;
-            foreach (var legacy in tool.LegacyIds)
-            {
-                if (!_byAnyId.TryAdd(legacy, tool))
-                {
-                    throw new InvalidOperationException($"Legacy tool id '{legacy}' is claimed by more than one tool.");
-                }
-            }
         }
 
         ServerTools = _byId.Values.OrderBy(t => t.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
@@ -66,26 +55,8 @@ public sealed partial class ToolRegistry : IToolRegistry
 
     public IReadOnlyList<ITool> ServerTools { get; }
 
-    public ITool? Find(string idOrLegacyId)
-        => idOrLegacyId != null && _byAnyId.TryGetValue(idOrLegacyId, out var tool) ? tool : null;
-
-    public string Normalise(string idOrLegacyId) => Find(idOrLegacyId)?.Id ?? idOrLegacyId;
-
-    public IReadOnlyList<ITool> Resolve(IEnumerable<string> idsOrLegacyIds)
-    {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var result = new List<ITool>();
-        foreach (var id in idsOrLegacyIds ?? [])
-        {
-            var tool = Find(id);
-            if (tool != null && seen.Add(tool.Id))
-            {
-                result.Add(tool);
-            }
-        }
-
-        return result;
-    }
+    public ITool? Find(string id)
+        => id != null && _byId.TryGetValue(id, out var tool) ? tool : null;
 
     public IReadOnlyList<ITool> CreateClientTools(IEnumerable<ClientToolDeclarationDto> declarations)
         => CreateClientTools(

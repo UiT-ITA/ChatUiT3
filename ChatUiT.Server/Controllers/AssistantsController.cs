@@ -20,7 +20,6 @@ public class AssistantsController : ControllerBase
     private readonly IAssistantService _assistantService;
     private readonly UserService _userService;
     private readonly IModelService _modelService;
-    private readonly IToolRegistry _toolRegistry;
     private readonly IToolAccessService _toolAccess;
     private readonly IKnowledgeSourceRegistry _knowledgeSources;
     private readonly IHubContext<AppHub, IAppHubClient> _hubContext;
@@ -30,7 +29,6 @@ public class AssistantsController : ControllerBase
         IAssistantService assistantService,
         UserService userService,
         IModelService modelService,
-        IToolRegistry toolRegistry,
         IToolAccessService toolAccess,
         IKnowledgeSourceRegistry knowledgeSources,
         IHubContext<AppHub, IAppHubClient> hubContext,
@@ -40,7 +38,6 @@ public class AssistantsController : ControllerBase
         _assistantService = assistantService;
         _userService = userService;
         _modelService = modelService;
-        _toolRegistry = toolRegistry;
         _toolAccess = toolAccess;
         _knowledgeSources = knowledgeSources;
         _hubContext = hubContext;

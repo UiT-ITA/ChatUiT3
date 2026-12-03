@@ -1289,7 +1289,7 @@ public partial class ChatService : IChatService
 
         foreach (var id in loadedToolIds)
         {
-            if (!loadable.ContainsKey(id) && _toolRegistry.Find(id) is { } tool && tool.Id == id)
+            if (!loadable.ContainsKey(id) && _toolRegistry.Find(id) is { } tool)
             {
                 loadable[id] = tool;
             }
