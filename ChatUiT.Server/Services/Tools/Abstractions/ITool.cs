@@ -32,9 +32,6 @@ public interface ITool
     /// <summary>JSON Schema for the arguments. Always an object schema.</summary>
     JsonObject ParametersSchema { get; }
 
-    /// <summary>Ids this tool was stored under before, so existing assistants keep working.</summary>
-    IReadOnlyList<string> LegacyIds => [];
-
     /// <summary>Who may use the tool when no override is stored.</summary>
     ToolAccessPolicy DefaultPolicy { get; }
 

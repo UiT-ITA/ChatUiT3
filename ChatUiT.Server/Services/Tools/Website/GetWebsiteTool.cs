@@ -32,8 +32,6 @@ public sealed class GetWebsiteTool : Tool<GetWebsiteArgs>
 
   public override string Description => "Fetch a webpage, extract the main content, and return Markdown with links preserved (absolute URLs).";
 
-  public override IReadOnlyList<string> LegacyIds => ["fetch_tool"];
-
   private const string UserAgent = "SmartReader Library";
 
   private const string NonContentSelector =
