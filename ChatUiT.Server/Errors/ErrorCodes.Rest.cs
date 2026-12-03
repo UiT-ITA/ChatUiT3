@@ -33,6 +33,11 @@ public static partial class ErrorCodes
     public static readonly ErrorCode AssistantCannotBeDefault = new("E4035", "This assistant cannot be set as your default.");
     public static readonly ErrorCode SharedAssistantToolsNotAllowed = new("E4036", "The shared assistant uses tools you are not allowed to use.");
     public static readonly ErrorCode AssistantNotFound = new("E4037", "Assistant not found.");
+    public static readonly ErrorCode AssistantInviteInvalid = new("E4038", "The link is not valid.");
+    public static readonly ErrorCode AssistantInviteExpired = new("E4039", "The link has expired.");
+    public static readonly ErrorCode AssistantInviteUsed = new("E4040", "The link has already been used.");
+    public static readonly ErrorCode AssistantInviteOwnAssistant = new("E4041", "This is your own assistant.");
+    public static readonly ErrorCode AssistantInviteAlreadyAdded = new("E4042", "You already have this assistant.");
 
     // Admin: assistants, tools, agents and settings
     public static readonly ErrorCode AdminToolsInvalid = new("E4100", "The assistant names tools that do not exist.");

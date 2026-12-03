@@ -483,14 +483,73 @@ namespace ChatUiT.Server.Services
             return success;
         }
 
-        public async Task<bool> AddSharedAssistantAsync(string assistantId, string userId, UserAccess access)
+        public async Task<bool> AddSharedAssistantAsync(string inviteId, string userId, UserAccess access)
         {
-            var assistant = await _databaseService.GetAssistantByIdAsync(assistantId);
-            if (assistant == null) return false;
+            var (invite, assistant, user) = await UsableInviteAsync(inviteId, userId, access);
+            if (user == null) return false;
+
+            if (invite.SingleUse && !await _databaseService.MarkAssistantInviteUsedAsync(invite.Id))
+            {
+                throw new AssistantInviteException(ErrorCodes.AssistantInviteUsed);
+            }
+
+            var saved = false;
+            try
+            {
+                user.Preferences.SharedAssistantIds.Add(assistant.Id);
+                saved = await _databaseService.UpdateUserAsync(user);
+            }
+            finally
+            {
+                if (!saved && invite.SingleUse)
+                {
+                    await _databaseService.ReleaseAssistantInviteAsync(invite.Id);
+                }
+            }
+
+            if (!saved) return false;
+
+            _telemetry.AssistantShared("shared_added", assistant.Id, assistant.Name);
+
+            await NotifyAssistantsUpdated(userId);
+
+            return true;
+        }
+
+        public async Task<AssistantSummaryDto> GetAssistantInviteSummaryAsync(string inviteId, UserIdentity identity, UserAccess access)
+        {
+            var (_, assistant, user) = await UsableInviteAsync(inviteId, identity.UserId, access);
+
+            var eligibleModelIds = await GetDefaultEligibleModelIdsAsync([assistant], access.Roles.ToList());
+            var promptTokens = await GetPromptTokenCountsAsync(assistant, BuildPromptUserContext(user, identity));
+
+            return MapToAssistantSummaryDto(assistant, promptTokens, user, eligibleModelIds, includePromptAndFiles: true);
+        }
+
+        /// <summary>The invite, its assistant and the user, when the user may add the assistant with the invite.</summary>
+        /// <exception cref="AssistantInviteException">The invite cannot be used, or the user owns or already has the assistant.</exception>
+        /// <exception cref="SharedAssistantRefusedException">The assistant carries tools the user may not use.</exception>
+        private async Task<(AssistantInvite Invite, Assistant Assistant, UserInfo? User)> UsableInviteAsync(string inviteId, string userId, UserAccess access)
+        {
+            var invite = await _databaseService.GetAssistantInviteAsync(inviteId);
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Europe/Oslo"));
+            if (AssistantInvite.Check(invite, today) is { } error)
+            {
+                throw new AssistantInviteException(error);
+            }
+
+            var assistant = await _databaseService.GetAssistantByIdAsync(invite!.AssistantId)
+                ?? throw new AssistantInviteException(ErrorCodes.AssistantInviteInvalid);
 
             if (assistant.OwnerId == userId)
             {
-                return false;
+                throw new AssistantInviteException(ErrorCodes.AssistantInviteOwnAssistant);
+            }
+
+            var user = await _databaseService.GetUserAsync(userId);
+            if (user?.Preferences.SharedAssistantIds.Contains(assistant.Id) == true)
+            {
+                throw new AssistantInviteException(ErrorCodes.AssistantInviteAlreadyAdded);
             }
 
             var disallowed = await DisallowedToolNamesAsync(assistant, access);
@@ -499,19 +558,7 @@ namespace ChatUiT.Server.Services
                 throw new SharedAssistantRefusedException(assistant, disallowed);
             }
 
-            var user = await _databaseService.GetUserAsync(userId);
-            if (user == null) return false;
-
-            if (!user.Preferences.SharedAssistantIds.Contains(assistantId))
-            {
-                user.Preferences.SharedAssistantIds.Add(assistantId);
-                await _databaseService.UpdateUserAsync(user);
-                _telemetry.AssistantShared("shared_added", assistantId, assistant.Name);
-
-                await NotifyAssistantsUpdated(userId);
-            }
-
-            return true;
+            return (invite, assistant, user);
         }
 
         public async Task<bool> RemoveSharedAssistantAsync(string assistantId, string userId)
@@ -521,7 +568,7 @@ namespace ChatUiT.Server.Services
 
             if (user.Preferences.SharedAssistantIds.Contains(assistantId))
             {
-                user.Preferences.SharedAssistantIds.Remove(assistantId);
+                user.Preferences.SharedAssistantIds.RemoveAll(id => id == assistantId);
                 ForgetAssistantInPreferences(user, assistantId);
                 await _databaseService.UpdateUserAsync(user);
                 _telemetry.AssistantShared("shared_removed", assistantId, (await _databaseService.GetAssistantByIdAsync(assistantId))?.Name);
@@ -642,7 +689,7 @@ namespace ChatUiT.Server.Services
             return true;
         }
 
-        public async Task<string> GenerateShareLinkAsync(string assistantId, string userId)
+        public async Task<string> GenerateShareLinkAsync(string assistantId, string userId, CreateAssistantInviteDto choices)
         {
             var assistant = await _databaseService.GetAssistantByIdAsync(assistantId);
             if (assistant == null || assistant.OwnerId != userId) 
@@ -650,8 +697,17 @@ namespace ChatUiT.Server.Services
                 throw new UnauthorizedAccessException("Cannot share assistant that is not owned by user");
             }
 
+            var invite = new AssistantInvite
+            {
+                Id = Guid.NewGuid().ToString(),
+                AssistantId = assistantId,
+                SingleUse = choices.SingleUse,
+                ExpiresOn = choices.ExpiresOn
+            };
+            await _databaseService.CreateAssistantInviteAsync(invite);
+
             _telemetry.AssistantShared("share_link_created", assistantId, assistant.Name);
-            return $"/assistants?add={assistantId}";
+            return invite.Id;
         }
 
         // Roles come from the caller's claims, not from the stored user document: nothing ever

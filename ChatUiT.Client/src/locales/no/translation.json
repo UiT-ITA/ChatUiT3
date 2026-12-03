@@ -321,11 +321,11 @@
     "noSystemPrompt": "Ingen systemprompt",
     "addExternal": {
       "title": "Legg til delt assistent",
-      "placeholder": "Skriv inn assistent-ID",
+      "placeholder": "Skriv inn invitasjons-ID",
       "add": "Legg til",
       "adding": "Legger til..."
     },
-    "addSharedAssistantDescription": "Skriv inn ID-en til en delt assistent for å legge den til i samlingen din",
+    "addSharedAssistantDescription": "Skriv inn invitasjons-ID-en til en delt assistent for å legge den til i samlingen din",
     "saving": "Lagrer...",
     "update": "Oppdater",
     "defaultAssistant": "Assistent",
@@ -338,6 +338,36 @@
     "shareDescription": "Del \"{{name}}\" med andre:",
     "shareLink": "Delingslenke",
     "assistantId": "Assistent-ID",
+    "inviteId": "Invitasjons-ID",
+    "share": {
+      "usage": "Kan brukes",
+      "once": "Én gang",
+      "unlimited": "Ubegrenset",
+      "expiry": "Utløper",
+      "oneDay": "Om 1 dag",
+      "oneWeek": "Om 1 uke",
+      "oneMonth": "Om 1 måned",
+      "never": "Aldri",
+      "customDate": "Egen dato",
+      "lastDay": "Siste dag lenken virker",
+      "createLink": "Lag lenke"
+    },
+    "addShared": {
+      "title": "Legg til assistent",
+      "question": "Vil du legge til denne assistenten?",
+      "name": "Navn",
+      "description": "Beskrivelse",
+      "model": "Modell",
+      "files": "Kunnskapsfiler",
+      "added": "«{{name}}» er lagt til.",
+      "errors": {
+        "invalid": "Lenken er ugyldig.",
+        "expired": "Lenken har utløpt.",
+        "used": "Lenken er allerede brukt.",
+        "ownAssistant": "Dette er din egen assistent.",
+        "alreadyAdded": "Du har allerede lagt til denne assistenten."
+      }
+    },
     "defaultInactiveNote": "Du har valgt denne assistenten som standard, men modellen den bruker nå kan ikke være standard, så nye samtaler starter et annet sted. Bytt tilbake til en modell som kan være standard for å bruke den igjen.",
     "picker": {
       "searchPlaceholder": "Søk i assistenter...",
@@ -1248,5 +1278,10 @@
     "signInFailed": "Innloggingen mislyktes.",
     "trainingStatusFailed": "Opplæringsstatusen din kunne ikke lastes.",
     "network": "Nettverksfeil. Sjekk tilkoblingen og prøv igjen."
+  },
+  "datePicker": {
+    "open": "Velg dato",
+    "previousMonth": "Forrige måned",
+    "nextMonth": "Neste måned"
   }
 }

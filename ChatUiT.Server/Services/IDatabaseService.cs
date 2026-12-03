@@ -102,6 +102,12 @@ public interface IDatabaseService
     Task<List<Assistant>> GetAssistantsByIdsAsync(List<string> assistantIds);
     /// <summary>The assistant. The files come without their content.</summary>
     Task<Assistant?> GetAssistantByIdAsync(string assistantId);
+    Task CreateAssistantInviteAsync(AssistantInvite invite);
+    Task<AssistantInvite?> GetAssistantInviteAsync(string inviteId);
+    /// <summary>Marks the invite as used. False when it was already used or does not exist.</summary>
+    Task<bool> MarkAssistantInviteUsedAsync(string inviteId);
+    /// <summary>Marks the invite as not used.</summary>
+    Task ReleaseAssistantInviteAsync(string inviteId);
     /// <summary>A file of the assistant, without its content.</summary>
     Task<AssistantFile?> GetAssistantFileAsync(string assistantId, string fileId);
     /// <summary>Adds a file to the assistant. False when the assistant does not exist.</summary>

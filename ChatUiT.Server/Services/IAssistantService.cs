@@ -17,8 +17,14 @@ public interface IAssistantService
     Task<string> CreateAssistantAsync(CreateAssistantDto createDto, string userId);
     Task<bool> UpdateAssistantAsync(UpdateAssistantDto updateDto, string userId);
     Task<bool> DeleteAssistantAsync(string assistantId, string userId);
+    /// <summary>Adds the assistant of the invite to the user's shared assistants, and marks a single-use invite as used.</summary>
+    /// <exception cref="AssistantInviteException">The invite cannot be used, or the user owns or already has the assistant.</exception>
     /// <exception cref="SharedAssistantRefusedException">The assistant carries tools the user may not use.</exception>
-    Task<bool> AddSharedAssistantAsync(string assistantId, string userId, UserAccess access);
+    Task<bool> AddSharedAssistantAsync(string inviteId, string userId, UserAccess access);
+    /// <summary>The assistant of the invite, when the user may add it with the invite.</summary>
+    /// <exception cref="AssistantInviteException">The invite cannot be used, or the user owns or already has the assistant.</exception>
+    /// <exception cref="SharedAssistantRefusedException">The assistant carries tools the user may not use.</exception>
+    Task<AssistantSummaryDto> GetAssistantInviteSummaryAsync(string inviteId, UserIdentity identity, UserAccess access);
     /// <summary>Display names of the assistant's tools this user may not use.</summary>
     Task<IReadOnlyList<string>> DisallowedToolNamesAsync(Assistant assistant, UserAccess access);
     /// <summary>The lowest classification of the assistant's model and the tools of its selected toolboxes.</summary>
@@ -30,7 +36,8 @@ public interface IAssistantService
     Task<bool> SetDefaultAssistantAsync(string assistantId, string userId, List<UserRole> roles);
     Task<bool> ClearDefaultAssistantAsync(string userId);
     Task<bool> ToggleAssistantFavoriteAsync(string assistantId, string userId);
-    Task<string> GenerateShareLinkAsync(string assistantId, string userId);
+    /// <summary>Creates an invite for the assistant and returns its id.</summary>
+    Task<string> GenerateShareLinkAsync(string assistantId, string userId, CreateAssistantInviteDto choices);
     Task<AssistantListDto> GetUserAssistantsDtoAsync(UserIdentity identity, UserAccess access);
     /// <summary>The user facts prompt snippets may read, from the stored profile with claims as fallback.</summary>
     Task<PromptUserContext> GetPromptUserContextAsync(UserIdentity identity);

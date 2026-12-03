@@ -28,6 +28,7 @@ public partial class DatabaseService
         public CosmosContainerOptions Models { get; set; } = new CosmosContainerOptions { Name = "Models", PartitionKeyPath = "/partitionKey" };
         public CosmosContainerOptions ModelEndpoints { get; set; } = new CosmosContainerOptions { Name = "ModelEndpoints", PartitionKeyPath = "/partitionKey" };
         public CosmosContainerOptions Assistants { get; set; } = new CosmosContainerOptions { Name = "Assistants", PartitionKeyPath = "/partitionKey" };
+        public CosmosContainerOptions AssistantInvites { get; set; } = new CosmosContainerOptions { Name = "AssistantInvites", PartitionKeyPath = "/partitionKey" };
         public CosmosContainerOptions AppSettings { get; set; } = new CosmosContainerOptions { Name = "AppSettings", PartitionKeyPath = "/partitionKey" };
         public CosmosContainerOptions ToolPolicies { get; set; } = new CosmosContainerOptions { Name = "ToolPolicies", PartitionKeyPath = "/partitionKey" };
         public CosmosContainerOptions InternalAgents { get; set; } = new CosmosContainerOptions { Name = "InternalAgents", PartitionKeyPath = "/partitionKey" };
@@ -76,6 +77,28 @@ public partial class DatabaseService
 
         [JsonProperty("updatedAt")]
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    /// <summary>A link that lets other users add an assistant. Id is the invite id.</summary>
+    private sealed class AssistantInviteDocument
+    {
+        [JsonProperty("id")]
+        public string Id { get; set; } = string.Empty;
+
+        [JsonProperty("partitionKey")]
+        public string PartitionKey { get; set; } = ConfigurationPartitionKeyValue;
+
+        [JsonProperty("assistantId")]
+        public string AssistantId { get; set; } = string.Empty;
+
+        [JsonProperty("singleUse")]
+        public bool SingleUse { get; set; }
+
+        [JsonProperty("expiresOn")]
+        public DateOnly? ExpiresOn { get; set; }
+
+        [JsonProperty("used")]
+        public bool Used { get; set; }
     }
 
     private sealed class CosmosContainerOptions

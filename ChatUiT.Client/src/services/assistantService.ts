@@ -1,5 +1,5 @@
 import { signal, Signal, computed } from "@preact/signals-react";
-import type { AssistantDto, AssistantFileDto, AssistantFileCategory, CreateAssistantDto, UpdateAssistantDto, AssistantListDto } from "../types/assistantModels";
+import type { AssistantDto, AssistantFileDto, AssistantFileCategory, CreateAssistantDto, UpdateAssistantDto, AssistantListDto, AssistantSummaryDto } from "../types/assistantModels";
 import apiService from "./apiService";
 
 /**
@@ -207,15 +207,26 @@ export async function toggleFavorite(id: string): Promise<void> {
     }
 }
 
-export async function addSharedAssistant(assistantId: string): Promise<void> {
+/** Adds the assistant of the invite. With quiet, an error shows no toast. */
+export async function addSharedAssistant(inviteId: string, quiet = false): Promise<void> {
     try {
-        await apiService(`/api/Assistants/shared/${assistantId}`, {
+        await apiService(`/api/Assistants/shared/${inviteId}`, {
             method: 'POST',
-        });
+        }, quiet);
     } catch (error) {
-        console.error(`Failed to add shared assistant with ID ${assistantId}:`, error);
+        console.error(`Failed to add shared assistant with invite ${inviteId}:`, error);
         throw error;
     }
+}
+
+/** The assistant of the invite, when the user may add it. An error shows no toast. */
+export async function getSharedAssistant(inviteId: string): Promise<AssistantSummaryDto> {
+    return apiService<AssistantSummaryDto>(`/api/Assistants/shared/${inviteId}`, {}, true);
+}
+
+/** Creates a share link for the assistant and returns the invite id. */
+export async function createShareLink(assistantId: string, singleUse: boolean, expiresOn: string | null): Promise<string> {
+    return apiService.post<string>(`/api/Assistants/${assistantId}/share-link`, { singleUse, expiresOn });
 }
 
 export async function removeSharedAssistant(assistantId: string): Promise<void> {
