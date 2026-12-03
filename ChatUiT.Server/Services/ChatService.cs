@@ -16,7 +16,7 @@ using ChatUiT.Server.Services.Files;
 
 namespace ChatUiT.Server.Services;
 
-public class ChatService : IChatService
+public partial class ChatService : IChatService
 {
     private static readonly TimeSpan StaleGenerationThreshold = TimeSpan.FromMinutes(5);
 
@@ -910,18 +910,13 @@ public class ChatService : IChatService
         }
 
         var takenNames = (await _databaseService.GetChatListAsync(userId)).Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-        var number = 2;
-        while (takenNames.Contains($"{chat!.Name} ({number})"))
-        {
-            number++;
-        }
 
         var now = DateTime.UtcNow;
-        var messages = chat.Messages.Take(index + 1).ToList();
+        var messages = chat!.Messages.Take(index + 1).ToList();
         var branch = new Chat
         {
             Id = Guid.NewGuid().ToString(),
-            Name = $"{chat.Name} ({number})",
+            Name = BranchName(chat.Name, takenNames),
             AssistantId = chat.AssistantId,
             RedEnabled = chat.RedEnabled,
             CreatedAt = now,
@@ -958,6 +953,33 @@ public class ChatService : IChatService
         NotifyChatListUpdated(userId);
         return (MessageActionOutcome.Done, branch.Id);
     }
+
+    /// <summary>
+    /// The name of a branch of the chat named <paramref name="name"/>: the name with " (2)" after it.
+    /// A name that ends in " (n)" gets n + 1 in its place. A name that is taken gets the first free
+    /// number after it.
+    /// </summary>
+    public static string BranchName(string name, IReadOnlySet<string> takenNames)
+    {
+        var baseName = name;
+        var number = 2;
+        var numbered = NumberedName().Match(name);
+        if (numbered.Success && int.TryParse(numbered.Groups[2].Value, out var current) && current < int.MaxValue)
+        {
+            baseName = numbered.Groups[1].Value;
+            number = current + 1;
+        }
+
+        while (takenNames.Contains($"{baseName} ({number})"))
+        {
+            number++;
+        }
+
+        return $"{baseName} ({number})";
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^(.*) \(([0-9]+)\)$")]
+    private static partial System.Text.RegularExpressions.Regex NumberedName();
 
     /// <summary>
     /// A copy of the message under a new id for a branch. A message that waits on calls is copied
