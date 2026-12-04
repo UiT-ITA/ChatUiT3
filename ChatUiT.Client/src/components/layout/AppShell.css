@@ -10,41 +10,9 @@
   position: relative;
 }
 
-/* Holds the rail for hover without adding a box */
+/* Groups the rail and the side column for hover without adding a box */
 .app-shell__sidebar {
   display: contents;
-}
-
-/* The side column and the main column, with the resize handle between them */
-.app-shell__panels {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-}
-
-.app-shell__side-panel,
-.app-shell__main-panel {
-  display: flex;
-  min-height: 0;
-}
-
-/* A resize handle between two panels: it sits on the edge line and shows the accent while hovered, dragged or focused */
-.resize-handle {
-  width: var(--space-xs);
-  margin-inline: calc(-1 * var(--space-xs)) 0;
-  z-index: 1;
-  cursor: col-resize;
-  outline: none;
-}
-
-.resize-handle:hover,
-.resize-handle[data-dragging],
-.resize-handle:focus-visible {
-  background: var(--accent);
-}
-
-.resize-handle[data-disabled] {
-  display: none;
 }
 
 .app-shell__main {
@@ -60,14 +28,12 @@
   flex-direction: column;
 }
 
-/* Mobile shows one of the pair at a time, at full width. Both stay mounted and only their visibility changes.
-   The panel sizes the group writes inline do not apply here */
-.app-shell--mobile .app-shell__panels > [data-slot="resizable-panel"] {
-  flex: 1 1 auto !important;
+/* Mobile shows one of the pair at a time. Both stay mounted and only their visibility changes */
+.app-shell--mobile.app-shell--list > .app-shell__main {
+  display: none;
 }
 
-.app-shell--mobile.app-shell--list .app-shell__main-panel,
-.app-shell--mobile.app-shell--detail .app-shell__side-panel {
+.app-shell--mobile.app-shell--detail .side-column {
   display: none;
 }
 
@@ -209,8 +175,8 @@
 /* ---------- Side column: the list panel between the rail and the main column ---------- */
 
 .side-column {
-  flex: 1;
-  min-width: 0;
+  width: var(--context-column-width);
+  flex: 0 0 var(--context-column-width);
   background: var(--bg);
   border-right: var(--border-sm) solid var(--line);
   display: flex;
@@ -272,7 +238,6 @@
 /* Collapsed: taken out of the row and hidden behind its left edge, next to the icon rail */
 .side-column--collapsed {
   position: absolute;
-  width: var(--context-column-width);
   top: 0;
   bottom: 0;
   left: var(--rail-width);
