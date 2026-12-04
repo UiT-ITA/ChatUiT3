@@ -3,13 +3,16 @@
   position: relative;
   flex: 0 0 auto;
   width: 100%;
-  background: var(--bg);
   padding: var(--space-md) 0 var(--space-sm);
 }
 
-/* Fade above the composer, in browsers without scroll-driven animations */
+/* Without the chat background: the dock on the page colour, and a fade above it in browsers without scroll-driven animations */
+:root[data-chat-background="off"] .composer-dock {
+  background: var(--bg);
+}
+
 @supports not (animation-timeline: scroll()) {
-  .composer-dock::before {
+  :root[data-chat-background="off"] .composer-dock::before {
     content: '';
     position: absolute;
     left: 0;

@@ -439,6 +439,11 @@
       "large": "Stor",
       "extraLarge": "Ekstra stor"
     },
+    "chatBackground": {
+      "title": "Bakgrunn",
+      "on": "Animert",
+      "off": "Ensfarget"
+    },
     "personalization": {
       "name": {
         "title": "Navn",

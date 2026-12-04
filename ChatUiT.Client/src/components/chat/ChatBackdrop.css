@@ -1,0 +1,27 @@
+/* Animated ribbon background that fills the chat column behind its content */
+.chat-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+
+.chat-backdrop__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Hidden elements whose computed colour the canvas reads */
+.chat-backdrop__probe {
+  display: none;
+}
+
+.chat-backdrop__probe--bg {
+  color: var(--bg);
+}
+
+.chat-backdrop__probe--ribbon {
+  color: var(--accent-2);
+}
