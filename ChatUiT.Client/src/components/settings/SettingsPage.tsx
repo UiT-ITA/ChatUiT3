@@ -16,7 +16,7 @@ import Stack from '../common/Stack';
 import SegmentedControl from '../common/SegmentedControl';
 import { ConfirmDialog } from '../common/Dialog';
 import { usePreference } from '@ui-sdk/react/preferences';
-import { colorScheme, textSize, theme as themePreference } from '../../services/appearance';
+import { chatBackground, colorScheme, textSize, theme as themePreference } from '../../services/appearance';
 import PageTitleBar from '../common/PageTitleBar';
 import Page from '../common/Page';
 import Text from '../common/Text';
@@ -81,6 +81,7 @@ const SettingsPage: React.FC = () => {
   const themeName = usePreference(themePreference).value;
   const scheme = usePreference(colorScheme).value;
   const size = usePreference(textSize).value;
+  const background = usePreference(chatBackground).value;
 
   const retention = getChatRetention().value;
   const [exporting, setExporting] = useState(false);
@@ -140,6 +141,19 @@ const SettingsPage: React.FC = () => {
             options={textSize.values.map((size) => ({
               value: size,
               label: t(`settings.textScale.${size === 'xl' ? 'extraLarge' : size}`),
+            }))}
+          />
+
+          <SectionLabel>{t('settings.chatBackground.title')}</SectionLabel>
+          <SegmentedControl
+            label={t('settings.chatBackground.title')}
+            stretch
+            maxWidth="sm"
+            value={background}
+            onChange={(value) => chatBackground.set(value)}
+            options={chatBackground.values.map((value) => ({
+              value,
+              label: t(`settings.chatBackground.${value}`),
             }))}
           />
 

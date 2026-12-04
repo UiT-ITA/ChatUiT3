@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next'
 import ChatHistory from './ChatHistory'
 import ChatInput from './ChatInput'
 import ConversationPanel from './ConversationPanel'
+import ChatBackdrop from './ChatBackdrop'
+import { usePreference } from '@ui-sdk/react/preferences'
+import { chatBackground } from '../../services/appearance'
 import NewChatWelcome from './NewChatWelcome'
 import Stack from '../common/Stack'
 import { setCurrentChatId, getChatNotFound } from '../../services/chatService'
@@ -35,6 +38,7 @@ const ChatSurface: React.FC<{ hidden?: boolean }> = ({ hidden = false }) => {
   const notFound = chatId ? getChatNotFound(chatId) : undefined
   const cachedIds = useChatCache(chatId)
   const isWide = useMediaQuery(WIDE)
+  const showBackground = usePreference(chatBackground).value === 'on'
 
   useEffect(() => {
     setCurrentChatId(chatId)
@@ -53,7 +57,8 @@ const ChatSurface: React.FC<{ hidden?: boolean }> = ({ hidden = false }) => {
 
   return (
     <Stack direction="row" gap="none" height="full" width="full" overflow="hidden" hidden={hidden} className="chat-surface">
-      <Stack {...PANE}>
+      <Stack {...PANE} className="chat-column">
+        {showBackground && <ChatBackdrop paused={hidden} />}
         {[...cachedIds].sort().map((id) => (
           <Stack key={id} {...PANE} hidden={id !== chatId}>
             <ChatHistory chatId={id} />

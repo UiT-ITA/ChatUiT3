@@ -439,6 +439,11 @@
       "large": "Large",
       "extraLarge": "Extra Large"
     },
+    "chatBackground": {
+      "title": "Background",
+      "on": "Animated",
+      "off": "Plain"
+    },
     "personalization": {
       "name": {
         "title": "Name",

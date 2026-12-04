@@ -7,7 +7,6 @@
   gap: var(--space-md);
   height: 100vh;
   max-height: calc(100vh - 2 * var(--space-2xl));
-  background: var(--bg);
   color: var(--text-3);
 }
 

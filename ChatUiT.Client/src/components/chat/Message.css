@@ -38,6 +38,14 @@
   width: 100%;
 }
 
+/* With the chat background: assistant text on a frosted panel, 70% page colour over a blurred background */
+:root[data-chat-background="on"] .message--assistant .message__body {
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(var(--space-md));
+}
+
 .message--system .message__body {
   padding: var(--space-md) var(--space-lg);
   border-left: var(--border-lg) solid var(--warn);

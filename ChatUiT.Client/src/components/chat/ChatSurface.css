@@ -3,3 +3,12 @@
   flex: 1;
   min-height: 0;
 }
+
+/* The chat column: the backdrop fills it and the other children paint above it */
+.chat-column {
+  position: relative;
+}
+
+.chat-column > :not(.chat-backdrop) {
+  position: relative;
+}

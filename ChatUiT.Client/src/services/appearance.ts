@@ -34,7 +34,17 @@ export const textSize = createPreference({
   onValueChange: trackChange('size'),
 });
 
-export const APPEARANCE = [colorScheme, theme, textSize];
+/** The animated background behind the chat, on <html> as data-chat-background. */
+export const chatBackground = createPreference({
+  values: ['on', 'off'] as const,
+  defaultValue: 'on',
+  attribute: 'data-chat-background',
+  global: true,
+  storage: createLocalStorage('chatuit-chat-background'),
+  onValueChange: trackChange('chatBackground'),
+});
+
+export const APPEARANCE = [colorScheme, theme, textSize, chatBackground];
 
 /** Whether the page shows dark now, a switch to the other scheme, and the logo that reads on the current background. */
 export function useDarkMode() {

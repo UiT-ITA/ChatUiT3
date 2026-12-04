@@ -9,8 +9,8 @@
   position: relative;
 }
 
-/* Fade at the top edge: content scrolling under the header fades out */
-.message-feed::before {
+/* Without the chat background: a fade at the top edge, so content scrolling under the header fades out */
+:root[data-chat-background="off"] .message-feed::before {
   content: '';
   position: sticky;
   top: 0;
