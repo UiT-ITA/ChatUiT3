@@ -12,6 +12,7 @@ import Button from '../common/Button';
 import { ConfirmDialog } from '../common/Dialog';
 import type { ModelIdOption } from './modelEditorShared';
 import { ALL_ROLES } from '../../types/admin';
+import { MODEL_MAKERS, type ModelMaker } from '../../types/modelModels';
 import { Autocomplete, AutocompleteContent, AutocompleteGroup, AutocompleteGroupLabel, AutocompleteInput, AutocompleteItem, AutocompleteLabel, AutocompleteList, AutocompleteTrigger } from '@ui-sdk/react/autocomplete';
 import { OptionContent } from '../common/Listbox';
 import { floatingPanelClass } from '../common/floatingPanel';
@@ -33,6 +34,24 @@ export const EndpointSelect: React.FC<{ value: string; endpoints: EndpointDto[];
         <option key={ep.id} value={ep.id}>
           {ep.url} ({t(`admin.endpointType.${ep.endpointType}`)})
         </option>
+      ))}
+    </Select>
+  );
+};
+
+/** The company that made the model. Picks the logo shown next to the model name. */
+export const MakerSelect: React.FC<{ value: ModelMaker | null; onChange: (value: ModelMaker | null) => void }> = ({ value, onChange }) => {
+  const { t } = useTranslation();
+  return (
+    <Select
+      label={t('admin.models.fields.maker')}
+      description={t('admin.models.fields.makerHint')}
+      value={value ?? ''}
+      onChange={next => onChange(next === '' ? null : next as ModelMaker)}
+    >
+      <option value="">{t('admin.models.fields.makerNone')}</option>
+      {MODEL_MAKERS.map(maker => (
+        <option key={maker} value={maker}>{t(`admin.modelMaker.${maker}`)}</option>
       ))}
     </Select>
   );

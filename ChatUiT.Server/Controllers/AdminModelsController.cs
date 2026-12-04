@@ -325,6 +325,7 @@ public class AdminModelsController : ControllerBase
         ModelName = dto.ModelName,
         Description = dto.Description,
         EndpointId = dto.EndpointId,
+        Maker = dto.Maker,
         AllowedRoles = dto.AllowedRoles,
         AllowedAsDefault = dto.AllowedAsDefault,
         ExposedInApi = dto.ExposedInApi,
@@ -340,6 +341,7 @@ public class AdminModelsController : ControllerBase
         ModelName = dto.ModelName,
         Description = dto.Description,
         EndpointId = dto.EndpointId,
+        Maker = dto.Maker,
         AllowedRoles = dto.AllowedRoles,
         ImageApi = dto.ImageApi,
         Capabilities = ModelDtoMapper.ToCapabilities(dto.Capabilities)

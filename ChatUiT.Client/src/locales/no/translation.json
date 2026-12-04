@@ -261,7 +261,8 @@
         "roles": "Roller",
         "groups": "Entra-grupper",
         "nobodyWarning": "Ingen roller og ingen grupper: ingen kan bruke denne assistenten."
-      }
+      },
+      "icon": "Ikon"
     },
     "capabilities": {
       "vision": "Visjon",
@@ -387,7 +388,29 @@
         "shared": "Delt med meg"
       }
     },
-    "defaultBadge": "Standard"
+    "defaultBadge": "Standard",
+    "icons": {
+      "robot": "Robot",
+      "chat": "Chat",
+      "code": "Kode",
+      "sigma": "Matematikk",
+      "calculator": "Kalkulator",
+      "book": "Bok",
+      "school": "Skole",
+      "flask": "Vitenskap",
+      "chart": "Diagram",
+      "document": "Dokument",
+      "pen": "Skriving",
+      "translate": "Oversettelse",
+      "scales": "Jus",
+      "heartPulse": "Helse",
+      "lightbulb": "Ideer",
+      "briefcase": "Arbeid",
+      "calendar": "Kalender",
+      "globe": "Globus",
+      "palette": "Kunst",
+      "search": "Søk"
+    }
   },
   "settings": {
     "categories": {
@@ -628,6 +651,12 @@
       "OpenAiChatCompletions": "OpenAI Chat Completions",
       "AnthropicMessages": "Anthropic Messages"
     },
+    "modelMaker": {
+      "OpenAI": "OpenAI",
+      "Anthropic": "Anthropic",
+      "DeepSeek": "DeepSeek",
+      "Microsoft": "Microsoft"
+    },
     "tokenCountingSchemes": {
       "o200k_tile": {
         "label": "o200k-tile – gpt-4o, gpt-4.1, gpt-5.x (eksakt)",
@@ -720,7 +749,10 @@
         "allowedAsDefaultHelp": "Lar brukere velge en assistent bygget på denne modellen som standard for alle nye samtaler. Slå av for dyre modeller. Det påvirker ikke hvem som kan bruke modellen — det styres av Tillatte roller.",
         "exposedInApi": "Tilgjengelig i API-et",
         "exposedInApiHelp": "Responses-API-et tilbyr denne modellen til API-klienter under modell-ID-en, for brukere med en av de tillatte rollene.",
-        "classification": "Dataklassifisering"
+        "classification": "Dataklassifisering",
+        "maker": "Laget av",
+        "makerNone": "Ikke satt",
+        "makerHint": "Selskapet som har laget modellen. Logoen vises ved siden av modellnavnet."
       },
       "temperatureSupport": {
         "Unsupported": "Ikke støttet",

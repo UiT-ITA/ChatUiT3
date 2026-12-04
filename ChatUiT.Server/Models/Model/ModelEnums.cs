@@ -36,6 +36,16 @@ public enum TemperatureSupport
     SupportedWhenReasoningDisabled
 }
 
+/// <summary>The company that made a model. Picks the logo shown next to the model name.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum ModelMaker
+{
+    OpenAI,
+    Anthropic,
+    DeepSeek,
+    Microsoft
+}
+
 /// <summary>
 /// The wire protocol a model is spoken to with. A property of the model, not of the
 /// endpoint: one Microsoft Foundry resource serves OpenAI Responses, OpenAI Chat

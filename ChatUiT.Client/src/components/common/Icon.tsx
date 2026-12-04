@@ -2,9 +2,9 @@ import React from 'react';
 import { cx, splitLayoutProps, type LayoutProps } from './layout';
 import './Icon.css';
 import { PiSidebarSimple } from "react-icons/pi";
-import { RiSettings3Line, RiChat1Line, RiChatAiLine, RiUserLine, RiRobot2Line, RiMenuLine, RiServerLine, RiCpuLine, RiToolsLine, RiCodeBoxLine, RiPulseLine } from 'react-icons/ri';
+import { RiSettings3Line, RiChat1Line, RiChatAiLine, RiUserLine, RiRobot2Line, RiMenuLine, RiServerLine, RiCpuLine, RiToolsLine, RiCodeBoxLine, RiPulseLine, RiQuillPenLine, RiOpenaiFill, RiAnthropicFill, RiDeepseekFill, RiMicrosoftFill } from 'react-icons/ri';
 import { GrHelpBook } from "react-icons/gr";
-import { MdOutlineVpnKey, MdContentCopy, MdCheck, MdRefresh, MdOutlineEdit, MdKeyboardArrowDown, MdAttachFile, MdSend, MdKeyboardArrowUp, MdInfoOutline, MdOutlineRemoveRedEye, MdPublic, MdOutlinePsychology, MdMoreVert, MdClose, MdOutlineInsertDriveFile, MdOutlineLightMode, MdOutlineDarkMode, MdSearch, MdAdd, MdArrowBack, MdStop, MdOutlineGridView, MdOutlineVerifiedUser, MdOutlinePeopleAlt, MdLockOutline, MdCheckCircle, MdVisibility, MdVisibilityOff, MdOutlineImage, MdDeleteOutline, MdOutlineMail, MdOutlineEvent, MdHelpOutline, MdChevronLeft, MdChevronRight, MdOutlineSchedule, MdOutlineFilterAlt, MdOutlineShield, MdOutlineFileUpload, MdErrorOutline, MdOutlineVolumeUp, MdZoomIn, MdZoomOut, MdWrapText, MdArrowOutward, MdOpenInFull, MdCloseFullscreen } from "react-icons/md";
+import { MdOutlineVpnKey, MdContentCopy, MdCheck, MdRefresh, MdOutlineEdit, MdKeyboardArrowDown, MdAttachFile, MdSend, MdKeyboardArrowUp, MdInfoOutline, MdOutlineRemoveRedEye, MdPublic, MdOutlinePsychology, MdMoreVert, MdClose, MdOutlineInsertDriveFile, MdOutlineLightMode, MdOutlineDarkMode, MdSearch, MdAdd, MdArrowBack, MdStop, MdOutlineGridView, MdOutlineVerifiedUser, MdOutlinePeopleAlt, MdLockOutline, MdCheckCircle, MdVisibility, MdVisibilityOff, MdOutlineImage, MdDeleteOutline, MdOutlineMail, MdOutlineEvent, MdHelpOutline, MdChevronLeft, MdChevronRight, MdOutlineSchedule, MdOutlineFilterAlt, MdOutlineShield, MdOutlineFileUpload, MdErrorOutline, MdOutlineVolumeUp, MdZoomIn, MdZoomOut, MdWrapText, MdArrowOutward, MdOpenInFull, MdCloseFullscreen, MdFunctions, MdOutlineCalculate, MdOutlineMenuBook, MdOutlineSchool, MdOutlineScience, MdOutlineBarChart, MdOutlineDescription, MdTranslate, MdOutlineBalance, MdOutlineMonitorHeart, MdOutlineLightbulb, MdOutlineWorkOutline, MdOutlinePalette } from "react-icons/md";
 import { FaStar } from "react-icons/fa";
 import { LuGitBranch, LuStar } from "react-icons/lu";
 
@@ -73,6 +73,24 @@ const iconMap = {
   externalLink: MdArrowOutward,
   fullView: MdOpenInFull,
   closeFullView: MdCloseFullscreen,
+  sigma: MdFunctions,
+  calculator: MdOutlineCalculate,
+  book: MdOutlineMenuBook,
+  school: MdOutlineSchool,
+  flask: MdOutlineScience,
+  chart: MdOutlineBarChart,
+  document: MdOutlineDescription,
+  pen: RiQuillPenLine,
+  translate: MdTranslate,
+  scales: MdOutlineBalance,
+  heartPulse: MdOutlineMonitorHeart,
+  lightbulb: MdOutlineLightbulb,
+  briefcase: MdOutlineWorkOutline,
+  palette: MdOutlinePalette,
+  makerOpenAI: RiOpenaiFill,
+  makerAnthropic: RiAnthropicFill,
+  makerDeepSeek: RiDeepseekFill,
+  makerMicrosoft: RiMicrosoftFill,
 } as const;
 
 export type IconName = keyof typeof iconMap;

@@ -13,7 +13,7 @@ import type {
 import { ALL_ROLES } from '../../types/admin';
 import { useEditorForm } from '../../hooks/useEditorForm';
 import { useBusy } from '../../hooks/useBusy';
-import type { ModelType } from '../../types/modelModels';
+import type { ModelMaker, ModelType } from '../../types/modelModels';
 
 /** A model id the model id field offers. */
 export interface ModelIdOption {
@@ -92,6 +92,7 @@ export interface BaseModelForm {
   modelName: string;
   description: string;
   endpointId: string;
+  maker: ModelMaker | null;
   allowedRoles: UserRole[];
 }
 
@@ -105,6 +106,7 @@ export function baseModelForm(model: ModelDto | undefined, endpoints: EndpointDt
     endpointId: model
       ? (endpoints.some(ep => ep.id === model.endpointId) ? model.endpointId : '')
       : (endpoints[0]?.id ?? ''),
+    maker: model?.maker ?? null,
     // A new model is available to everyone; an existing one keeps exactly the roles
     // it was saved with, so opening the form can never widen access on its own.
     allowedRoles: model ? (model.allowedRoles ?? []) : [...ALL_ROLES],
@@ -151,6 +153,7 @@ export function useModelEditor<M extends ModelDto, F extends BaseModelForm, T ex
     setForm(prev => ({
       ...prev,
       ...fromCatalog(entry),
+      maker: entry.maker,
       modelId: currentModelId || entry.modelId,
       modelName: prev.modelName || entry.displayName,
       description: prev.description || entry.description,

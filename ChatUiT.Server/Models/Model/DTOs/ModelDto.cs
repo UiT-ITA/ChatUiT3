@@ -125,6 +125,9 @@ public abstract class ModelDto
     [Required]
     public string EndpointId { get; set; } = string.Empty;
 
+    /// <summary>The company that made the model. Null when none is set.</summary>
+    public ModelMaker? Maker { get; set; }
+
     [Required]
     public List<UserRole> AllowedRoles { get; set; } = new List<UserRole>();
 }
@@ -173,6 +176,9 @@ public abstract class SaveModelDto
 
     [Required]
     public string EndpointId { get; set; } = string.Empty;
+
+    /// <summary>The company that made the model. Null when none is set.</summary>
+    public ModelMaker? Maker { get; set; }
 
     [Required]
     public List<UserRole> AllowedRoles { get; set; } = new List<UserRole>();

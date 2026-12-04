@@ -210,6 +210,7 @@ public partial class DatabaseService
             Name = document.Name,
             Description = document.Description,
             Tags = document.Tags,
+            Icon = document.Icon,
             ChatSettings = new ChatSettings
             {
                 SystemPrompt = document.ChatSettings.SystemPrompt,
@@ -237,6 +238,7 @@ public partial class DatabaseService
             Name = assistant.Name,
             Description = assistant.Description,
             Tags = assistant.Tags,
+            Icon = assistant.Icon,
             ChatSettings = new AssistantChatSettingsDocument
             {
                 SystemPrompt = assistant.ChatSettings.SystemPrompt,

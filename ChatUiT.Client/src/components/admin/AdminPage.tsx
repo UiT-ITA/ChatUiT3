@@ -11,7 +11,7 @@ import SettingsEditor from './SettingsEditor';
 import ToolEditor from './ToolEditor';
 import InternalAgentEditor from './InternalAgentEditor';
 import { toolboxLabel, ADMIN_DOMAINS, ADMIN_DOMAIN_ICONS, ADMIN_SETTINGS_PAGES, type AdminDomain, type AdminSettingsPage, type ModelDto } from '../../types/admin';
-import { MODEL_TYPES, type ModelType } from '../../types/modelModels';
+import { MODEL_MAKER_ICONS, MODEL_TYPES, type ModelType } from '../../types/modelModels';
 import ClassificationBadge from '../classification/ClassificationBadge';
 import { Icon } from '../common/Icon';
 import Button from '../common/Button';
@@ -111,6 +111,7 @@ const AdminPage: React.FC = () => {
               key={model.id}
               onClick={() => navigate(`/admin/models/${model.id}`)}
               title={model.modelName}
+              leading={model.maker ? <Icon name={MODEL_MAKER_ICONS[model.maker]} size="md" color="secondary" label={t(`admin.modelMaker.${model.maker}`)} /> : undefined}
               description={endpoints?.find(e => e.id === model.endpointId)?.url ?? ''}
               trailing={modelTrailing(model)}
             />

@@ -10,6 +10,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import type { Capability } from './assistantCapabilities';
 import { cx, spacePx } from '../common/layout';
 import type { AssistantDto } from '../../types/assistantModels';
+import { MODEL_MAKER_ICONS, type ModelMaker } from '../../types/modelModels';
+import AssistantIcon from './AssistantIcon';
 import './AssistantCard.css';
 
 const TYPE_ICON: Record<AssistantDto['type'], IconName> = {
@@ -27,6 +29,8 @@ interface AssistantCardProps {
   onToggleFavorite: (assistant: AssistantDto) => void;
   /** The name of the assistant's model, shown at the start of the specs line. */
   modelName?: string;
+  /** The company that made the assistant's model. Its logo is shown before the model name. */
+  modelMaker?: ModelMaker | null;
   /** Shows the default badge, for the assistant the user chose as default. */
   isDefault?: boolean;
   /** Shows a hidden icon, for an assistant hidden from the picker. */
@@ -58,7 +62,7 @@ export function DefaultBadge({ canBeDefault, className }: { canBeDefault: boolea
 }
 
 /** A selectable assistant with its description, and its model, classification and capabilities on one line. */
-export default function AssistantCard({ assistant, selected, disabledReason, onSelect, onToggleFavorite, modelName, isDefault = false, hidden = false, showType = true, fileCount = 0, capabilities = [], compact = false, showAction = false }: AssistantCardProps) {
+export default function AssistantCard({ assistant, selected, disabledReason, onSelect, onToggleFavorite, modelName, modelMaker, isDefault = false, hidden = false, showType = true, fileCount = 0, capabilities = [], compact = false, showAction = false }: AssistantCardProps) {
   const { t } = useTranslation();
   const description = assistant.description?.trim();
   const disabled = disabledReason !== undefined;
@@ -75,6 +79,7 @@ export default function AssistantCard({ assistant, selected, disabledReason, onS
       onClick={() => { if (!disabled) onSelect(assistant); }}
     >
       <div className="assistant-card-top">
+        <AssistantIcon icon={assistant.icon} size={compact ? 'md' : 'lg'} />
         <div className="assistant-card-heading">
           <button type="button" className="assistant-card-select assistant-card-title" title={assistant.name} aria-current={selected || undefined} disabled={disabled}>{assistant.name}</button>
           {showType && (
@@ -119,6 +124,7 @@ export default function AssistantCard({ assistant, selected, disabledReason, onS
       <div className="assistant-card-specs">
         {(modelName || fileCount > 0) && (
           <span className="assistant-card-model" title={t('assistantCard.model')}>
+            {modelName && modelMaker && <Icon name={MODEL_MAKER_ICONS[modelMaker]} size="sm" label={t(`admin.modelMaker.${modelMaker}`)} className="assistant-card-maker" />}
             {[modelName, fileCount > 0 ? t('assistants.fileCount', { count: fileCount }) : undefined].filter(Boolean).join(' · ')}
           </span>
         )}

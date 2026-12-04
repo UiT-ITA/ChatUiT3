@@ -11,7 +11,7 @@ import { adminToolsSignal } from '../../services/adminDataService';
 import { searchAdminGroups, resolveAdminGroups } from '../../services/adminService';
 import { ALL_ROLES, CLIENT_TOOLS_POLICY_ID, type AdminToolDto, type ToolAccessPolicyDto } from '../../types/admin';
 import GroupPicker from '../common/GroupPicker';
-import type { UserLanguageModelDto } from '../../types/modelModels';
+import { MODEL_MAKER_ICONS, type UserLanguageModelDto } from '../../types/modelModels';
 import { createAssistant, updateAssistant, uploadAssistantFile, getAssistants } from '../../services/assistantService';
 import { addNotification } from '../../services/notificationService';
 import { ErrorCode } from '../../errors/errorCodes';
@@ -36,9 +36,11 @@ import CapabilityTag from './CapabilityTag';
 import { capabilityKeys } from './assistantCapabilities';
 import { alwaysLoadedLimit, formatTokens, parseScheme, type ParsedScheme } from '../../utils/tokenCounting';
 import AlwaysLoadedBudget from './AlwaysLoadedBudget';
+import AssistantIconField from './AssistantIconField';
 import EditorHeader from '../layout/EditorHeader';
 import { hasChanges } from '../../utils/formChanges';
 import Text from '../common/Text';
+import { Icon } from '../common/Icon';
 import Badge from '../common/Badge';
 import Slider from '../common/Slider';
 
@@ -64,6 +66,7 @@ const emptyFormData = (): CreateAssistantDto => ({
   name: '',
   description: '',
   tags: [],
+  icon: null,
   modelId: '',
   systemPrompt: '',
   reasoningEffort: 'None',
@@ -95,6 +98,7 @@ const formStateFor = (editingAssistant: FullAssistantDto | null) => {
       name: editingAssistant.name,
       description: editingAssistant.description || '',
       tags: editingAssistant.tags || [],
+      icon: editingAssistant.icon ?? null,
       modelId: editingAssistant.modelId,
       systemPrompt: editingAssistant.systemPrompt || '',
       reasoningEffort: editingAssistant.reasoningEffort,
@@ -499,6 +503,7 @@ const AssistantForm: React.FC<AssistantFormProps> = ({
               <span className="select-button__value">
                 {selectedModel ? (
                   <>
+                    {selectedModel.maker && <Icon name={MODEL_MAKER_ICONS[selectedModel.maker]} size="sm" color="secondary" label={t(`admin.modelMaker.${selectedModel.maker}`)} />}
                     <Text truncate grow>{selectedModel.modelName}</Text>
                     <ClassificationBadge classification={selectedModel.classification} />
                   </>
@@ -536,6 +541,7 @@ const AssistantForm: React.FC<AssistantFormProps> = ({
                         </>
                       )}
                     >
+                      {model.maker && <Icon name={MODEL_MAKER_ICONS[model.maker]} size="sm" color="secondary" label={t(`admin.modelMaker.${model.maker}`)} />}
                       <Text variant="ui" grow>{model.modelName}</Text>
                       <ClassificationBadge classification={model.classification} />
                       <Stack as="span" direction="row" gap="sm">
@@ -558,6 +564,12 @@ const AssistantForm: React.FC<AssistantFormProps> = ({
         value={formData.description}
         onChange={(value) => handleChange('description', value)}
         placeholder={t('assistants.form.description')}
+        disabled={loading}
+      />
+
+      <AssistantIconField
+        value={formData.icon ?? null}
+        onChange={(icon) => handleChange('icon', icon)}
         disabled={loading}
       />
 

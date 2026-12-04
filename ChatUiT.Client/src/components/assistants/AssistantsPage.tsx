@@ -365,6 +365,7 @@ const AssistantsPageContent: React.FC = () => {
               hidden={!assistant.isVisible}
               showType={false}
               modelName={models.find(m => m.id === assistant.modelId)?.modelName}
+              modelMaker={models.find(m => m.id === assistant.modelId)?.maker}
               fileCount={type === 'owned' ? ((assistant as FullAssistantDto).files ?? []).length : 0}
               capabilities={capabilitiesOf(assistant)}
               onSelect={a => navigate(`/assistants/${a.id}`)}

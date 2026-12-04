@@ -31,6 +31,10 @@ public class FullAssistantDto
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public List<string> Tags { get; set; } = new List<string>();
+
+    /// <summary>See <see cref="Assistant.Icon"/>.</summary>
+    public string? Icon { get; set; }
+
     public string ModelId { get; set; } = string.Empty;
 
     /// <summary>The lowest classification of the model and the tools of the selected toolboxes. Set when reading an assistant.</summary>
@@ -92,6 +96,10 @@ public class AssistantSummaryDto
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public List<string> Tags { get; set; } = new List<string>();
+
+    /// <summary>See <see cref="Assistant.Icon"/>.</summary>
+    public string? Icon { get; set; }
+
     public string ModelId { get; set; } = string.Empty;
 
     /// <summary>The lowest classification of the model and the tools of the selected toolboxes. Set when reading an assistant.</summary>
@@ -129,6 +137,7 @@ public class CreateAssistantDto
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public List<string> Tags { get; set; } = new List<string>();
+    public string? Icon { get; set; }
     [Required]
     public string ModelId { get; set; } = string.Empty;
     public string SystemPrompt { get; set; } = string.Empty;
@@ -149,6 +158,7 @@ public class UpdateAssistantDto
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public List<string> Tags { get; set; } = new List<string>();
+    public string? Icon { get; set; }
     [Required]
     public string ModelId { get; set; } = string.Empty;
     public string SystemPrompt { get; set; } = string.Empty;

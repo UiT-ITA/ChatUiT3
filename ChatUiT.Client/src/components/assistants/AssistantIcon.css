@@ -1,0 +1,29 @@
+/* An assistant's icon in the accent colour, centred in a square */
+.assistant-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+
+.assistant-icon--sm {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+
+.assistant-icon--md {
+  width: var(--control-md);
+  height: var(--control-md);
+}
+
+.assistant-icon--lg {
+  width: var(--control-lg);
+  height: var(--control-lg);
+}
+
+/* The large icon fills most of its square */
+.assistant-icon--lg .icon {
+  width: var(--control-md);
+  height: var(--control-md);
+}

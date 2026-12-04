@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Box from '../common/Box';
 import Button from '../common/Button';
 import { Icon, type IconName } from '../common/Icon';
+import AssistantIcon from '../assistants/AssistantIcon';
 import IconButton from '../common/IconButton';
 import { OptionContent } from '../common/Listbox';
 import { Listbox, ListboxItem } from '@ui-sdk/react/listbox';
@@ -21,7 +22,7 @@ import { CAPABILITIES, capabilityKeys, type Capability } from '../assistants/ass
 import { getSelectableAssistants, getCurrentAssistantId, setUserSelectedAssistantId, getRedEnabled } from '../../services/chatService';
 import { toggleFavorite } from '../../services/assistantService';
 import { getModels } from '../../services/modelService';
-import type { AssistantDto } from '../../types/assistantModels';
+import { ASSISTANT_ICON_NAMES, type AssistantDto } from '../../types/assistantModels';
 import './AssistantSelector.css';
 
 type Category = 'all' | 'favorites' | 'system' | 'owned' | 'shared';
@@ -59,7 +60,7 @@ export default function AssistantSelector() {
           <Button
             variant="subtle"
             size="small"
-            startIcon="assistants"
+            startIcon={ASSISTANT_ICON_NAMES[selected?.icon ?? 'robot'] ?? 'assistants'}
             maxWidth="xs"
             title={t('welcome.selectAssistant')}
             aria-label={name}
@@ -185,7 +186,7 @@ function AssistantPicker({ assistants, selectedId, close }: AssistantPickerProps
                       <OptionContent
                         leading={(
                           <span className="assistant-selector__row-leading">
-                            <Icon name={CATEGORIES.find(category => category.key === assistant.type)?.icon ?? 'assistants'} color="muted" />
+                            <AssistantIcon icon={assistant.icon} size="sm" />
                           </span>
                         )}
                         description={(

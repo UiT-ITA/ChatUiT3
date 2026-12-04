@@ -1,3 +1,4 @@
+import type { IconName } from '../components/common/Icon';
 import type { ReasoningEffortLevel } from './admin';
 
 /** What a model produces. Each type has its own model DTO and capabilities. */
@@ -24,10 +25,25 @@ export interface UserLanguageModelCapabilitiesDto {
     tokenCountingScheme: string | null;
 }
 
+/** The company that made a model. */
+export type ModelMaker = 'OpenAI' | 'Anthropic' | 'DeepSeek' | 'Microsoft';
+
+export const MODEL_MAKERS: ModelMaker[] = ['OpenAI', 'Anthropic', 'DeepSeek', 'Microsoft'];
+
+/** The logo shown for each model maker. */
+export const MODEL_MAKER_ICONS: Record<ModelMaker, IconName> = {
+    OpenAI: 'makerOpenAI',
+    Anthropic: 'makerAnthropic',
+    DeepSeek: 'makerDeepSeek',
+    Microsoft: 'makerMicrosoft',
+};
+
 export interface UserLanguageModelDto {
     id: string;
     modelName: string;
     description: string;
+    /** The company that made the model, or null when none is set. */
+    maker: ModelMaker | null;
     /** Whether an assistant on this model may be pinned as the user's default assistant. */
     allowedAsDefault: boolean;
     classification: DataClassification;
