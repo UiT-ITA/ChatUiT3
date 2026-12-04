@@ -5,7 +5,7 @@ import './CardGrid.css';
 interface CardGridProps extends LayoutProps, Omit<React.HTMLAttributes<HTMLDivElement>, 'color'> {
   // Each Card spans this many grid rows, and the rows of the cards line up across the grid row
   cardRows?: number;
-  // A fixed number of equal columns, in place of columns of at least the minimum width
+  // At most this many equal columns, fewer when the columns would be narrower than the minimum width
   columns?: number;
   ref?: React.Ref<HTMLDivElement>;
 }

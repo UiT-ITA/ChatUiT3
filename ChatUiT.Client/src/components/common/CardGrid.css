@@ -6,16 +6,25 @@
   gap: var(--space-sm);
 }
 
-/* A fixed number of equal columns */
+/* At most the given number of equal columns, fewer when the columns would be narrower than the minimum width */
 .card-grid--fixed-columns {
-  grid-template-columns: repeat(var(--card-grid-columns), minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--size-xs), calc((100% - (var(--card-grid-columns) - 1) * var(--space-sm)) / var(--card-grid-columns))), 1fr));
+  container: card-grid / inline-size;
 }
 
-/* The rows of the cards line up across a row of the grid */
+/* The rows of the cards line up across a row of the grid. The content is no wider than the card */
 .card-grid--subgrid > .card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: subgrid;
   grid-row: span var(--card-grid-rows);
+}
+
+/* Two cards when three columns of the minimum width (3 × --size-xs + 2 × --space-sm) do not fit */
+@container card-grid (width < 49rem) {
+  .card-grid--fixed-columns > :nth-child(n + 3) {
+    display: none;
+  }
 }
 
 /* A sideways row of cards on narrow screens: each card snaps to the centre, the cards on both sides showing at the edges.
