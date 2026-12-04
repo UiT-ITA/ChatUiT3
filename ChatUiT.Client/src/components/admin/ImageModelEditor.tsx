@@ -25,7 +25,7 @@ import Button from '../common/Button';
 import IconButton from '../common/IconButton';
 import Stack from '../common/Stack';
 import Grid from '../common/Grid';
-import { AllowedRolesField } from './ModelEditorParts';
+import { AllowedRolesField, MakerSelect } from './ModelEditorParts';
 import ModelEditorFrame from './ModelEditorFrame';
 import { baseModelForm, useModelEditor } from './modelEditorShared';
 
@@ -153,6 +153,8 @@ const ImageModelEditor: React.FC<ImageModelEditorProps> = ({ modelId: editId }) 
           onChange={description => set({ description })}
           rows={3}
         />
+
+        <MakerSelect value={form.maker} onChange={maker => set({ maker })} />
 
         <AllowedRolesField value={form.allowedRoles} onChange={allowedRoles => set({ allowedRoles })} />
 

@@ -63,10 +63,11 @@
   flex: 0 0 auto;
 }
 
-/* As tall as an option: its padding and two lines */
+/* As tall as an option: its padding, two lines and the gap between them */
 .assistant-selector__actions-row {
   display: flex;
   flex-direction: column;
+  gap: var(--space-xs);
   padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
 }
 

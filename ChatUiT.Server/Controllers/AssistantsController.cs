@@ -379,6 +379,7 @@ public class AssistantsController : ControllerBase
             Id = m.Id,
             ModelName = m.ModelName,
             Description = m.Description,
+            Maker = m.Maker,
             AllowedAsDefault = m.AllowedAsDefault,
             Classification = m.Classification,
             Capabilities = new UserLanguageModelCapabilitiesDto

@@ -123,6 +123,7 @@ public static class ModelDtoMapper
         dto.ModelName = model.ModelName;
         dto.Description = model.Description;
         dto.EndpointId = model.EndpointId;
+        dto.Maker = model.Maker;
         dto.AllowedRoles = model.AllowedRoles;
     }
 

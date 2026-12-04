@@ -234,6 +234,7 @@ public partial class DatabaseService
         document.ModelName = model.ModelName;
         document.Description = model.Description;
         document.EndpointId = model.EndpointId;
+        document.Maker = model.Maker;
         document.AllowedRoles = model.AllowedRoles;
         return document;
     }
@@ -245,6 +246,7 @@ public partial class DatabaseService
         model.ModelName = document.ModelName;
         model.Description = document.Description;
         model.EndpointId = document.EndpointId;
+        model.Maker = document.Maker;
         model.AllowedRoles = document.AllowedRoles;
     }
 

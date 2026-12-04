@@ -29,5 +29,9 @@ public abstract class Model
     public string ModelName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string EndpointId { get; set; } = string.Empty;
+
+    /// <summary>The company that made the model. Null when none is set.</summary>
+    public ModelMaker? Maker { get; set; }
+
     public List<UserRole> AllowedRoles { get; set; } = new List<UserRole>();
 }

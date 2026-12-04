@@ -1,5 +1,5 @@
 import type { FullAssistantDto, CreateAssistantDto, UpdateAssistantDto, UserRole } from './assistantModels';
-import type { DataClassification, ImageApi, ImageModelCapabilities } from './modelModels';
+import type { DataClassification, ImageApi, ImageModelCapabilities, ModelMaker } from './modelModels';
 import type { IconName } from '../components/common/Icon';
 
 /** Where an endpoint points (the host). The host decides which protocols it serves and on what path. */
@@ -223,6 +223,8 @@ interface ModelBaseDto {
   modelName: string;    // Friendly/display name
   description: string;
   endpointId: string;
+  /** The company that made the model, or null when none is set. */
+  maker: ModelMaker | null;
   allowedRoles: UserRole[];
 }
 
@@ -264,6 +266,7 @@ interface CatalogModelBaseDto {
   displayName: string;
   description: string;
   provider: EndpointType;
+  maker: ModelMaker;
 }
 
 export interface LanguageCatalogModelDto extends CatalogModelBaseDto {

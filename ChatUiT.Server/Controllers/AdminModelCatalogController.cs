@@ -43,6 +43,7 @@ public class AdminModelCatalogController : ControllerBase
         dto.DisplayName = entry.DisplayName;
         dto.Description = entry.Description;
         dto.Provider = entry.Provider.ToString();
+        dto.Maker = entry.Maker;
         return dto;
     }
 }
@@ -61,6 +62,8 @@ public abstract class CatalogModelDto
     /// has no string-enum converter — the other admin controllers convert the same way.
     /// </summary>
     public string Provider { get; set; } = string.Empty;
+
+    public ModelMaker Maker { get; set; }
 }
 
 public class LanguageCatalogModelDto : CatalogModelDto

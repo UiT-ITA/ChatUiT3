@@ -259,7 +259,8 @@
         "roles": "Roles",
         "groups": "Entra groups",
         "nobodyWarning": "No roles and no groups: nobody can use this assistant."
-      }
+      },
+      "icon": "Icon"
     },
     "capabilities": {
       "vision": "Vision",
@@ -385,7 +386,29 @@
         "shared": "Shared with me"
       }
     },
-    "defaultBadge": "Default"
+    "defaultBadge": "Default",
+    "icons": {
+      "robot": "Robot",
+      "chat": "Chat",
+      "code": "Code",
+      "sigma": "Maths",
+      "calculator": "Calculator",
+      "book": "Book",
+      "school": "School",
+      "flask": "Science",
+      "chart": "Chart",
+      "document": "Document",
+      "pen": "Writing",
+      "translate": "Translation",
+      "scales": "Law",
+      "heartPulse": "Health",
+      "lightbulb": "Ideas",
+      "briefcase": "Work",
+      "calendar": "Calendar",
+      "globe": "Globe",
+      "palette": "Art",
+      "search": "Search"
+    }
   },
   "settings": {
     "categories": {
@@ -626,6 +649,12 @@
       "OpenAiChatCompletions": "OpenAI Chat Completions",
       "AnthropicMessages": "Anthropic Messages"
     },
+    "modelMaker": {
+      "OpenAI": "OpenAI",
+      "Anthropic": "Anthropic",
+      "DeepSeek": "DeepSeek",
+      "Microsoft": "Microsoft"
+    },
     "tokenCountingSchemes": {
       "o200k_tile": {
         "label": "o200k-tile — gpt-4o, gpt-4.1, gpt-5.x (exact)",
@@ -718,7 +747,10 @@
         "allowedAsDefaultHelp": "Lets users pin an assistant built on this model as their default for every new chat. Leave off for expensive models. It does not affect who may use the model — that is Allowed roles.",
         "exposedInApi": "Exposed in the API",
         "exposedInApiHelp": "The Responses API serves this model to API clients under its model id, to users with one of the allowed roles.",
-        "classification": "Data classification"
+        "classification": "Data classification",
+        "maker": "Made by",
+        "makerNone": "Not set",
+        "makerHint": "The company that made the model. Its logo is shown next to the model name."
       },
       "temperatureSupport": {
         "Unsupported": "Not supported",

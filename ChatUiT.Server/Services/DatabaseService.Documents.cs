@@ -261,6 +261,11 @@ public partial class DatabaseService
         [JsonProperty("endpointId")]
         public string EndpointId { get; set; } = string.Empty;
 
+        // Absent on rows written before makers existed.
+        [JsonProperty("maker", NullValueHandling = NullValueHandling.Ignore)]
+        [JsonConverter(typeof(StringEnumConverter))]
+        public ModelMaker? Maker { get; set; }
+
         [JsonProperty("allowedRoles", ItemConverterType = typeof(StringEnumConverter))]
         public List<UserRole> AllowedRoles { get; set; } = new();
     }
@@ -483,6 +488,10 @@ public partial class DatabaseService
 
         [JsonProperty("tags")]
         public List<string> Tags { get; set; } = new();
+
+        // Absent on rows written before assistant icons existed.
+        [JsonProperty("icon", NullValueHandling = NullValueHandling.Ignore)]
+        public string? Icon { get; set; }
 
         [JsonProperty("chatSettings")]
         public AssistantChatSettingsDocument ChatSettings { get; set; } = new();

@@ -1,3 +1,4 @@
+import type { IconName } from '../components/common/Icon';
 import type { ChatFileChunkDto } from './chatModels';
 import type { DataClassification } from './modelModels';
 
@@ -9,6 +10,38 @@ export type PromptSnippetId = 'formatMarkdown' | 'equations' | 'htmlVisuals' | '
 export const PROMPT_SNIPPET_IDS: readonly PromptSnippetId[] = ['formatMarkdown', 'equations', 'htmlVisuals', 'basicUserInfo', 'answerPreferences'];
 
 /** A stored file of an assistant. */
+/** The icons an assistant can pick. Mirrored on the server. */
+export const ASSISTANT_ICONS = [
+    'robot', 'chat', 'code', 'sigma', 'calculator', 'book', 'school', 'flask', 'chart', 'document',
+    'pen', 'translate', 'scales', 'heartPulse', 'lightbulb', 'briefcase', 'calendar', 'globe', 'palette', 'search',
+] as const;
+
+export type AssistantIconId = typeof ASSISTANT_ICONS[number];
+
+/** The app icon each assistant icon shows. */
+export const ASSISTANT_ICON_NAMES: Record<AssistantIconId, IconName> = {
+    robot: 'assistants',
+    chat: 'chat',
+    code: 'code',
+    sigma: 'sigma',
+    calculator: 'calculator',
+    book: 'book',
+    school: 'school',
+    flask: 'flask',
+    chart: 'chart',
+    document: 'document',
+    pen: 'pen',
+    translate: 'translate',
+    scales: 'scales',
+    heartPulse: 'heartPulse',
+    lightbulb: 'lightbulb',
+    briefcase: 'briefcase',
+    calendar: 'calendar',
+    globe: 'globe',
+    palette: 'palette',
+    search: 'search',
+};
+
 export interface AssistantFileDto {
     id: string;
     sourceFilename: string;
@@ -42,6 +75,8 @@ export interface FullAssistantDto {
     name: string;
     description?: string;
     tags: string[];
+    /** One of ASSISTANT_ICONS, or null for the default icon. */
+    icon?: AssistantIconId | null;
     modelId: string;
     /** The lowest classification of the model and the tools of the selected toolboxes. Server-computed. */
     classification: DataClassification;
@@ -75,6 +110,8 @@ export interface AssistantSummaryDto {
     name: string;
     description?: string;
     tags: string[];
+    /** One of ASSISTANT_ICONS, or null for the default icon. */
+    icon?: AssistantIconId | null;
     modelId: string;
     /** The lowest classification of the model and the tools of the selected toolboxes. Server-computed. */
     classification: DataClassification;
@@ -114,6 +151,8 @@ export interface AssistantDto {
     name: string;
     description?: string;
     tags: string[];
+    /** One of ASSISTANT_ICONS, or null for the default icon. */
+    icon?: AssistantIconId | null;
     modelId: string;
     /** The lowest classification of the model and the tools of the selected toolboxes. Server-computed. */
     classification: DataClassification;
@@ -137,6 +176,7 @@ export interface CreateAssistantDto {
     name: string;
     description?: string;
     tags?: string[];
+    icon?: AssistantIconId | null;
     modelId: string;
     systemPrompt?: string;
     reasoningEffort?: ReasoningEffort;
@@ -152,6 +192,7 @@ export interface UpdateAssistantDto {
     name: string;
     description?: string;
     tags?: string[];
+    icon?: AssistantIconId | null;
     modelId: string;
     systemPrompt?: string;
     reasoningEffort?: ReasoningEffort;

@@ -15,6 +15,9 @@
 
 :is([data-slot="select-item"], [data-slot="combobox-item"], [data-slot="combobox-create"], [data-slot="autocomplete-item"], [data-slot="listbox-item"])[data-highlighted] { background: var(--tint); }
 
+/* A Listbox option under the pointer, which ui-sdk does not highlight on hover */
+[data-slot="listbox-item"]:hover:not([data-disabled], [data-selected]) { background: var(--tint); }
+
 :is([data-slot="select-item"], [data-slot="combobox-item"], [data-slot="autocomplete-item"], [data-slot="listbox-item"])[data-selected] { background: var(--sel); }
 
 /* A selected option: an accent bar along its start edge */

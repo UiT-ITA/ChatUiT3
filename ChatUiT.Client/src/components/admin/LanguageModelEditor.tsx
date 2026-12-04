@@ -21,7 +21,7 @@ import Field from '../common/Field';
 import Stack from '../common/Stack';
 import Grid from '../common/Grid';
 import Text from '../common/Text';
-import { AllowedRolesField } from './ModelEditorParts';
+import { AllowedRolesField, MakerSelect } from './ModelEditorParts';
 import ModelEditorFrame from './ModelEditorFrame';
 import { baseModelForm, useModelEditor } from './modelEditorShared';
 
@@ -143,6 +143,8 @@ const LanguageModelEditor: React.FC<LanguageModelEditorProps> = ({ modelId: edit
           onChange={description => set({ description })}
           rows={3}
         />
+
+        <MakerSelect value={form.maker} onChange={maker => set({ maker })} />
 
         <Select
           label={t('admin.models.fields.classification')}

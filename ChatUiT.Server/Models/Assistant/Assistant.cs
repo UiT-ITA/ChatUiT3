@@ -10,6 +10,10 @@ public class Assistant
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public List<string> Tags { get; set; } = new List<string>();
+
+    /// <summary>One of <see cref="AssistantAppearance.Icons"/>, or null for the default icon.</summary>
+    public string? Icon { get; set; }
+
     public ChatSettings ChatSettings { get; set; } = new ChatSettings();
     public List<AssistantFile> Files { get; set; } = new List<AssistantFile>();
 
@@ -76,6 +80,19 @@ public sealed class AssistantAccessPolicy
     public bool Allows(UserAccess access)
         => AllowedRoles.Any(access.Roles.Contains)
            || AllowedGroupIds.Any(id => access.GroupIds.Contains(id, StringComparer.OrdinalIgnoreCase));
+}
+
+/// <summary>The icons an assistant can pick. Mirrored on the client.</summary>
+public static class AssistantAppearance
+{
+    public static readonly IReadOnlySet<string> Icons = new HashSet<string>
+    {
+        "robot", "chat", "code", "sigma", "calculator", "book", "school", "flask", "chart", "document",
+        "pen", "translate", "scales", "heartPulse", "lightbulb", "briefcase", "calendar", "globe", "palette", "search"
+    };
+
+    /// <summary>The icon when it is one of <see cref="Icons"/>, otherwise null.</summary>
+    public static string? NormalizeIcon(string? icon) => icon != null && Icons.Contains(icon) ? icon : null;
 }
 
 public static class AssistantFileCategories

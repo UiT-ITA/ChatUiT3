@@ -916,6 +916,7 @@ namespace ChatUiT.Server.Services
                 Name = createDto.Name,
                 Description = createDto.Description,
                 Tags = createDto.Tags,
+                Icon = AssistantAppearance.NormalizeIcon(createDto.Icon),
                 ChatSettings = BuildChatSettings(
                     model,
                     createDto.SystemPrompt,
@@ -996,6 +997,7 @@ namespace ChatUiT.Server.Services
             assistant.Name = updateDto.Name;
             assistant.Description = updateDto.Description;
             assistant.Tags = updateDto.Tags;
+            assistant.Icon = AssistantAppearance.NormalizeIcon(updateDto.Icon);
             assistant.ChatSettings = BuildChatSettings(
                 model,
                 updateDto.SystemPrompt,
@@ -1039,6 +1041,7 @@ namespace ChatUiT.Server.Services
                 Name = assistant.Name,
                 Description = assistant.Description,
                 Tags = assistant.Tags,
+                Icon = assistant.Icon,
                 ModelId = assistant.ChatSettings.Model.Id,
                 Classification = ClassificationOf(assistant),
                 SystemPrompt = assistant.ChatSettings.SystemPrompt,
@@ -1126,6 +1129,7 @@ namespace ChatUiT.Server.Services
                 Name = assistant.Name,
                 Description = assistant.Description,
                 Tags = assistant.Tags,
+                Icon = assistant.Icon,
                 ModelId = assistant.ChatSettings.Model.Id,
                 Classification = ClassificationOf(assistant),
                 IsVisible = !(user?.Preferences.HiddenAssistantIds.Contains(assistant.Id) ?? false),

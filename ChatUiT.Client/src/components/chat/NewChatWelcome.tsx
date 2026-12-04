@@ -44,7 +44,7 @@ export default function NewChatWelcome() {
       onSelect={a => setUserSelectedAssistantId(a.id)}
       onToggleFavorite={a => void toggleFavorite(a.id)}
       modelName={models.find(m => m.id === assistant.modelId)?.modelName}
-      compact
+      modelMaker={models.find(m => m.id === assistant.modelId)?.maker}
       showAction
     />
   ));
@@ -58,7 +58,7 @@ export default function NewChatWelcome() {
 
   return (
     <Stack gap="none" grow minHeight="0" overflow="y-auto" fade="y">
-      <CenteredColumn maxWidth="lg" middle pt="2xl" px="2xl" pb="2xl" mobilePt="xl" mobilePx="lg" mobilePb="xl">
+      <CenteredColumn maxWidth="xl" pt="2xl" px="2xl" pb="2xl" mobilePt="xl" mobilePx="lg" mobilePb="xl">
         <Stack gap="2xl" mobileGap="lg">
           <BrandHero
             overline="ChatUiT"

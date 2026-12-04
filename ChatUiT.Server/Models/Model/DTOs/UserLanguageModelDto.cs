@@ -35,6 +35,9 @@ public class UserLanguageModelDto
     public string ModelName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
 
+    /// <summary>The company that made the model. Null when none is set.</summary>
+    public ModelMaker? Maker { get; set; }
+
     /// <summary>
     /// Whether an assistant on this model may be pinned as the user's default assistant.
     /// Sits on the model, not on <see cref="UserLanguageModelCapabilitiesDto"/>, because it is
