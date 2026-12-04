@@ -1,10 +1,5 @@
-/* The chat column and the conversation overview, with the resize handle between them */
+/* The chat column and the conversation overview */
 .chat-surface {
   flex: 1;
-  min-height: 0;
-}
-
-.chat-surface__pane {
-  display: flex;
   min-height: 0;
 }

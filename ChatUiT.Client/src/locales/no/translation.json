@@ -27,7 +27,6 @@
     "darkMode": "Mørk modus",
     "lightMode": "Lys modus",
     "collapseSidebar": "Skjul sidepanel",
-    "resizeSidebar": "Endre bredden på sidepanelet",
     "expandSidebar": "Vis sidepanel",
     "generate": "Generer",
     "insights": "Innsikt"
@@ -75,7 +74,6 @@
       "confirm": "Slett «{{name}}»? Dette kan ikke angres."
     },
     "panel": {
-      "resize": "Endre bredden på samtaleoversikten",
       "title": "I denne samtalen",
       "files": "Filer i samtalen",
       "noFiles": "Ingen filer ennå.",
