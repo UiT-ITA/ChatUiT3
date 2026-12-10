@@ -35,10 +35,19 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run test:fixtures` and `npm ru
 
 The ChatUiT server serves the add-in under `/office/`. `dotnet publish` of `ChatUiT.Server` runs `npm run build` here and copies `dist/` into its `wwwroot`, so every ChatUiT deploy ships the add-in too.
 
-`npm run build` writes `dist/office/` with the prod manifests. They have their own IDs and the name "ChatUiT", so they can be installed next to "ChatUiT Dev". The server also serves them at `/office/office.xml` and `/office/outlook.xml`.
+One build serves every deployment. A production build has no URLs of its own: the pane calls the API on the server that serves it, and it reads the app registration from the server's `/api/client-config.js`.
 
-Upload `office.xml` and `outlook.xml` once in the Microsoft 365 admin center under Integrated apps. After that, a deploy reaches users without a new upload. Only manifest changes need one.
+There is one add-in, named "ChatUiT". Its IDs and name are the prod values in `environments.js`, and the IDs must never change. "ChatUiT Dev" has its own IDs, so it can be installed next to it.
 
-The prod host is set in `environments.js`. Changing it changes the manifests, so they must be uploaded again.
+`npm run build` writes the manifests to `dist/office/` as templates (`office.template.xml`, `outlook.template.xml` and `chatuit-teams.template.zip`), with the prod IDs and name and with placeholders where the dev manifests have their URLs. The server fills them from the settings of its web app or slot and serves them at `/office/office.xml`, `/office/outlook.xml` and `/office/chatuit-teams.zip`:
 
-`npm run build` also writes `dist/office/chatuit-teams.zip`, the Teams app package. It holds `manifests/teams/manifest.json` with the prod values and the two icons. Upload it once in the Teams admin center under Teams apps > Manage apps > Upload new app. The Teams app loads the ChatUiT web app and the meeting side panel from the server, so a deploy reaches users without a new upload. Only changes in `manifests/teams/` or in the prod `addinUrl`, `appUrl`, `teamsId` or `displayName` in `environments.js` need one. Raise `version` in `manifest.json` first, because the manifest schema says that changes to the manifest should cause a version change. Upload the new package from the app's details page in Teams apps > Manage apps with Upload file.
+| Setting | Value |
+| --- | --- |
+| `OfficeAddin__AddinUrl` | Where the server serves the add-in, such as `https://<host>/office/` |
+| `OfficeAddin__AppUrl` | The ChatUiT web app, which the Teams app opens as its personal tab |
+
+Without one of the required settings the server answers the manifest downloads with an error that names it.
+
+Upload `office.xml` and `outlook.xml` once in the Microsoft 365 admin center under Integrated apps. After that, a deploy reaches users without a new upload. Only manifest changes need one, and so does a change to the deployment's `OfficeAddin` settings.
+
+Upload `chatuit-teams.zip`, the Teams app package, once in the Teams admin center under Teams apps > Manage apps > Upload new app. It holds `manifests/teams/manifest.json` with the deployment's values and the two icons. The Teams app loads the ChatUiT web app and the meeting side panel from the server, so a deploy reaches users without a new upload. Only changes in `manifests/teams/` or in the deployment's `OfficeAddin` settings need one. Raise `version` in `manifest.json` first, because the manifest schema says that changes to the manifest should cause a version change. Upload the new package from the app's details page in Teams apps > Manage apps with Upload file.

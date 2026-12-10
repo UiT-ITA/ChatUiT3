@@ -38,28 +38,18 @@ function appVersion() {
   return result.status === 0 ? result.stdout.trim() : "dev";
 }
 
-/** The prod environment, or an error naming every value that is still empty. */
-function prodEnvironment() {
-  const missing = Object.entries(environments.prod)
-    .filter(([, value]) => value === "")
-    .map(([key]) => key);
-  if (missing.length > 0) {
-    throw new Error(`Set ${missing.join(", ")} for prod in environments.js before a production build.`);
-  }
-  return environments.prod;
-}
-
-/** The dev values in the manifests and their prod values, in the order they are replaced. */
-function prodReplacements(prod) {
+// The placeholders must match Fill in ChatUiT.Server/Controllers/OfficeManifestController.cs.
+function placeholderReplacements() {
   const dev = environments.dev;
+  const prod = environments.prod;
   return [
-    [dev.addinUrl, prod.addinUrl],
-    [dev.appUrl, prod.appUrl],
+    [dev.addinUrl, "{{AddinUrl}}"],
+    [dev.appUrl, "{{AppUrl}}"],
     // The bare origin, as in <AppDomain>.
-    [new URL(dev.addinUrl).origin, new URL(prod.addinUrl).origin],
+    [new URL(dev.addinUrl).origin, "{{AddinOrigin}}"],
     // The bare hosts, as in validDomains.
-    [`"${new URL(dev.addinUrl).host}"`, `"${new URL(prod.addinUrl).host}"`],
-    [`"${new URL(dev.appUrl).host}"`, `"${new URL(prod.appUrl).host}"`],
+    [`"${new URL(dev.addinUrl).host}"`, `"{{AddinHost}}"`],
+    [`"${new URL(dev.appUrl).host}"`, `"{{AppHost}}"`],
     [dev.officeId, prod.officeId],
     [dev.outlookId, prod.outlookId],
     [dev.teamsId, prod.teamsId],
@@ -68,18 +58,22 @@ function prodReplacements(prod) {
   ];
 }
 
-/** Rewrites a dev manifest (Office XML or Teams JSON) with the prod values. */
-function toProdManifest(content, prod) {
-  return prodReplacements(prod).reduce(
-    (text, [devValue, prodValue]) => text.replaceAll(devValue, prodValue),
+function toManifestTemplate(content) {
+  return placeholderReplacements().reduce(
+    (text, [devValue, placeholder]) => text.replaceAll(devValue, placeholder),
     content.toString()
   );
 }
 
+function manifestFileName(name, dev) {
+  return dev ? name : name.replace(/(\.\w+)$/, ".template$1");
+}
+
 /** Emits the Teams app package, the zip that is uploaded to Teams, as chatuit-teams.zip. */
 class TeamsPackagePlugin {
-  constructor(transformManifest) {
+  constructor(transformManifest, fileName) {
     this.transformManifest = transformManifest;
+    this.fileName = fileName;
   }
 
   apply(compiler) {
@@ -95,7 +89,7 @@ class TeamsPackagePlugin {
             const content = fs.readFileSync(file);
             files[name] = name === "manifest.json" ? Buffer.from(this.transformManifest(content.toString())) : content;
           }
-          compilation.emitAsset("chatuit-teams.zip", new sources.RawSource(Buffer.from(zipSync(files))));
+          compilation.emitAsset(this.fileName, new sources.RawSource(Buffer.from(zipSync(files))));
         }
       );
     });
@@ -104,7 +98,8 @@ class TeamsPackagePlugin {
 
 module.exports = async (env, options) => {
   const dev = options.mode === "development";
-  const environment = dev ? environments.dev : prodEnvironment();
+  const environment = environments.dev;
+  const manifest = (content) => (dev ? content : toManifestTemplate(content));
 
   return {
     devtool: "source-map",
@@ -137,8 +132,7 @@ module.exports = async (env, options) => {
     },
     plugins: [
       new DefinePlugin({
-        // A production build serves its one server; a dev build starts on the first dev host and can switch.
-        CHATUIT_API_ORIGIN: JSON.stringify(dev ? Object.values(environment.apiHosts)[0] : environment.apiOrigin),
+        CHATUIT_API_ORIGIN: JSON.stringify(dev ? Object.values(environment.apiHosts)[0] : ""),
         CHATUIT_DEV_API_HOSTS: JSON.stringify(dev ? environment.apiHosts : null),
         CHATUIT_APP_VERSION: JSON.stringify(appVersion()),
       }),
@@ -162,14 +156,14 @@ module.exports = async (env, options) => {
         template: "./src/office/authdialog/authdialog.html",
         chunks: ["authdialog"],
       }),
-      new TeamsPackagePlugin((content) => (dev ? content : toProdManifest(content, environment))),
+      new TeamsPackagePlugin(manifest, manifestFileName("chatuit-teams.zip", dev)),
       new CopyWebpackPlugin({
         patterns: [
           { from: "assets/*", to: "assets/[name][ext]" },
           {
             from: "manifests/*.xml",
-            to: "[name][ext]",
-            transform: (content) => (dev ? content : toProdManifest(content, environment)),
+            to: dev ? "[name][ext]" : "[name].template[ext]",
+            transform: manifest,
           },
         ],
       }),
