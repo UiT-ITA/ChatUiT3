@@ -1,5 +1,6 @@
 using Azure.Core;
 using Azure.Identity;
+using ChatUiT.Server;
 using ChatUiT.Server.Errors;
 using ChatUiT.Server.Hubs;
 using ChatUiT.Server.Models;
@@ -30,6 +31,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddAppTelemetry();
 
+DeploymentConfiguration.ThrowIfIncomplete(builder.Configuration);
+
 if (builder.Environment.IsDevelopment())
 {
     IdentityModelEventSource.ShowPII = false;
@@ -48,11 +51,9 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReactApp", policy =>
     {
-        if (builder.Environment.IsDevelopment())
+        string[] allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [];
+        if (allowedOrigins.Length > 0)
         {
-            string[] allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>()
-                ?? new[] { "https://localhost:54979" };
-
             policy.WithOrigins(allowedOrigins);
         }
         else
@@ -197,22 +198,25 @@ var telemetry = app.Services.GetRequiredService<AppTelemetry>();
 app.UseMiddleware<ErrorReferenceMiddleware>();
 app.UseExceptionHandler();
 
-// Sends visitors of the azurewebsites.net host to ki-beta.uit.no. The Office add-ins (/office),
-// the API (/api) and the hub (/apphub) stay reachable on the old host.
-app.Use(async (context, next) =>
+var redirectFromHost = app.Configuration["HostRedirect:FromHost"];
+var redirectToOrigin = app.Configuration["HostRedirect:ToOrigin"]?.TrimEnd('/');
+if (!string.IsNullOrWhiteSpace(redirectFromHost) && !string.IsNullOrWhiteSpace(redirectToOrigin))
 {
-    var request = context.Request;
-    if (string.Equals(request.Host.Host, "chatuit-v3-ekguc0ase9dghpdn.westeurope-01.azurewebsites.net", StringComparison.OrdinalIgnoreCase) &&
-        !request.Path.StartsWithSegments("/office") &&
-        !request.Path.StartsWithSegments("/api") &&
-        !request.Path.StartsWithSegments("/apphub"))
+    app.Use(async (context, next) =>
     {
-        context.Response.Redirect($"https://ki-beta.uit.no{request.PathBase}{request.Path}{request.QueryString}");
-        return;
-    }
+        var request = context.Request;
+        if (string.Equals(request.Host.Host, redirectFromHost, StringComparison.OrdinalIgnoreCase) &&
+            !request.Path.StartsWithSegments("/office") &&
+            !request.Path.StartsWithSegments("/api") &&
+            !request.Path.StartsWithSegments("/apphub"))
+        {
+            context.Response.Redirect($"{redirectToOrigin}{request.PathBase}{request.Path}{request.QueryString}");
+            return;
+        }
 
-    await next();
-});
+        await next();
+    });
+}
 
 // Marks the web app's hashed build files under /assets as cacheable for a year without revalidation.
 // Only paths with a file extension: the index.html fallback serves extensionless paths.

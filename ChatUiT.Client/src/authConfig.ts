@@ -1,4 +1,4 @@
-const TENANT = "https://login.microsoftonline.com/4e7f212d-74db-4563-a57b-8ae44ed05526";
+const { clientId, authority: TENANT, apiScope } = window.chatuitConfig;
 
 // The tenant's OpenID configuration and Entra cloud aliases, as served by
 // login.microsoftonline.com. MSAL reads them here instead of fetching them before sign-in.
@@ -24,7 +24,7 @@ const cloudDiscoveryMetadata = {
 
 export const msalConfig = {
     auth: {
-        clientId: "ec50c71e-1910-45bf-ba2a-eb463d80c024",
+        clientId,
         authority: TENANT,
         redirectUri: window.location.origin,
         authorityMetadata: JSON.stringify(authorityMetadata),
@@ -41,7 +41,7 @@ export const msalConfig = {
 };
 
 export const apiRequest = {
-    scopes: ["api://ec50c71e-1910-45bf-ba2a-eb463d80c024/access_as_user"]
+    scopes: [apiScope]
 };
 
 // Login asks for the API scope so the token it returns is the API token and
